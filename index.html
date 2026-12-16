@@ -1,0 +1,3588 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#090b12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="Mi Plan Diario">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi Plan Diario">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%238b5cf6'/%3E%3Cstop offset='52%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cpath d='M292 86L134 282h112l-26 144 158-196H266z' fill='%23ffffff'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%238b5cf6'/%3E%3Cstop offset='52%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cpath d='M292 86L134 282h112l-26 144 158-196H266z' fill='%23ffffff'/%3E%3C/svg%3E">
+<link id="pwa-manifest" rel="manifest" href="">
+<title>Mi Plan Diario</title>
+<style>
+  :root {
+    --bg: #090b12;
+    --card: rgba(22, 27, 42, 0.84);
+    --card2: rgba(31, 38, 58, 0.88);
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --purple: #8b5cf6;
+    --purple-soft: rgba(139, 92, 246, 0.2);
+    --crimson: #e11d48;
+    --emerald: #10b981;
+    --emerald-soft: rgba(16, 185, 129, 0.18);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.18);
+    --red: #ef4444;
+    --red-soft: rgba(239, 68, 68, 0.18);
+    --cyan: #06b6d4;
+    --cyan-soft: rgba(6, 182, 212, 0.18);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --radius: 18px;
+    --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.68);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(circle at 12% 0%, rgba(139, 92, 246, 0.17) 0%, transparent 42%),
+      radial-gradient(circle at 88% 8%, rgba(16, 185, 129, 0.13) 0%, transparent 38%),
+      radial-gradient(circle at 50% 100%, rgba(6, 182, 212, 0.09) 0%, transparent 46%);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    line-height: 1.4;
+    overscroll-behavior-y: none;
+  }
+  body { min-height: 100vh; padding-bottom: 92px; }
+  button, input, select, textarea { font-family: inherit; color: inherit; }
+  button {
+    cursor: pointer; border: none; background: none;
+    transition: transform 0.14s ease, filter 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+  }
+  button:active { transform: scale(0.96); }
+
+  /* Sidebar PC (>= 1024px) */
+  .sidebar { display: none; }
+
+  /* Header Móvil/Tablet */
+  .header {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(9, 11, 18, 0.8);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+  }
+  .header-in {
+    max-width: 960px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-logo {
+    width: 38px; height: 38px; border-radius: 13px;
+    background: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 52%, #10b981 100%);
+    box-shadow: 0 4px 16px rgba(139, 92, 246, 0.42);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 900; color: #fff; flex-shrink: 0;
+  }
+  .brand h1 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.3px; }
+  .brand p { margin: 0; font-size: 11px; color: var(--muted); }
+
+  .date-bar {
+    display: flex; align-items: center; gap: 2px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 13px; padding: 3px;
+  }
+  main { max-width: 960px; margin: 0 auto; padding: 14px 14px 24px; overflow-x: hidden; }
+  .section { display: none; animation: fadeInSec 0.2s ease; }
+  .section.active { display: block; }
+  .section.slide-left { animation: slideInFromRight 0.22s ease-out; }
+  .section.slide-right { animation: slideInFromLeft 0.22s ease-out; }
+  @keyframes fadeInSec { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes slideInFromRight { from { opacity: 0; transform: translateX(26px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes slideInFromLeft { from { opacity: 0; transform: translateX(-26px); } to { opacity: 1; transform: translateX(0); } }
+
+  /* Cards & Helpers */
+  .card {
+    background: linear-gradient(180deg, rgba(28, 34, 54, 0.88) 0%, rgba(18, 22, 36, 0.92) 100%);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    border-radius: var(--radius); padding: 15px; margin-bottom: 12px;
+  }
+  .card:hover { border-color: rgba(148, 163, 184, 0.22); }
+  .card-title {
+    font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.7px; color: var(--muted); margin: 0 0 11px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .stack { display: flex; flex-direction: column; gap: 10px; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 700;
+  }
+  .btn-purple { background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: #fff; box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35); }
+  .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); color: #031f15; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3); }
+  .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #1c1102; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3); }
+  .btn-red { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; box-shadow: 0 4px 14px rgba(239, 68, 68, 0.32); }
+  .btn-ghost { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: rgba(45, 54, 80, 0.92); border-color: var(--border-strong); }
+  .btn-danger { background: var(--red-soft); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.42); }
+  .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 10px; }
+  .btn-xs { padding: 5px 9px; font-size: 11px; border-radius: 9px; }
+  .btn-full { width: 100%; }
+  .btn-icon {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: var(--card2); border: 1px solid var(--border);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 700; flex-shrink: 0;
+  }
+  .btn-circle {
+    width: 36px; height: 36px; border-radius: 999px;
+    background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+    box-shadow: 0 4px 14px rgba(139, 92, 246, 0.42);
+    color: #fff; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 800; flex-shrink: 0;
+  }
+
+  /* Badges & Chips */
+  .badge {
+    display: inline-flex; align-items: center; padding: 3px 9px;
+    border-radius: 999px; font-size: 11px; font-weight: 700;
+    background: var(--card2); color: var(--muted); border: 1px solid var(--border);
+  }
+  .badge-purple { background: var(--purple-soft); color: #ddd6fe; border-color: rgba(139,92,246,0.45); }
+  .badge-red { background: var(--red-soft); color: #fecaca; border-color: rgba(239,68,68,0.45); }
+  .badge-emerald { background: var(--emerald-soft); color: #a7f3d0; border-color: rgba(16,185,129,0.45); }
+  .badge-amber { background: var(--amber-soft); color: #fde68a; border-color: rgba(245,158,11,0.45); }
+  .badge-cyan { background: var(--cyan-soft); color: #a5f3fc; border-color: rgba(6,182,212,0.45); }
+
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto; padding: 7px 13px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; background: var(--card2);
+    color: var(--muted); border: 1px solid var(--border);
+  }
+  .chip.active { background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: #fff; border-color: rgba(167,139,250,0.6); }
+  .chip.emerald.active { background: linear-gradient(135deg, #10b981, #059669); color: #031f15; border-color: rgba(110,231,183,0.6); }
+
+  /* Subtabs */
+  .subtabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+    background: rgba(9, 11, 18, 0.72); border: 1px solid var(--border);
+    padding: 4px; border-radius: 14px; margin-bottom: 12px;
+  }
+  .subtabs.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .subtabs.cols-5 { grid-template-columns: repeat(5, 1fr); }
+  .subtab { padding: 8px 4px; border-radius: 10px; font-size: 11px; font-weight: 700; color: var(--muted); text-align: center; }
+  .subtab.active { background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: #fff; box-shadow: 0 3px 12px rgba(139, 92, 246, 0.35); }
+
+  /* Inputs */
+  .input, .select {
+    width: 100%; background: rgba(9, 11, 18, 0.75); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 12px; font-size: 14px; color: var(--text); outline: none;
+  }
+  .input:focus, .select:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18); }
+  .input-num {
+    width: 100%; background: rgba(9, 11, 18, 0.75); border: 1px solid var(--border);
+    border-radius: 9px; padding: 7px 4px; text-align: center;
+    font-size: 14px; font-weight: 700; color: var(--text);
+  }
+  .select-unit {
+    background: rgba(9, 11, 18, 0.75); border: 1px solid var(--border);
+    border-radius: 9px; padding: 7px 4px; font-size: 12px; font-weight: 700;
+    color: var(--text); outline: none; width: 48px; text-align: center; flex-shrink: 0;
+  }
+  .select-unit:focus { border-color: var(--purple); }
+
+  /* Mood */
+  .mood-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+  .mood-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 5px; padding: 11px 3px; border-radius: 15px;
+    background: rgba(9, 11, 18, 0.65); border: 2px solid var(--border); text-align: center;
+  }
+  .mood-btn .em { font-size: 24px; line-height: 1; }
+  .mood-btn .lb { font-size: 9px; font-weight: 700; line-height: 1.15; color: var(--muted); }
+  .mood-btn.sel { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45); }
+  .mood-btn.sel .lb { color: #fff; }
+
+  /* Water */
+  .water-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; }
+  .glass {
+    position: relative; width: 30px; height: 38px; border-radius: 5px 5px 10px 10px;
+    border: 2px solid rgba(148, 163, 184, 0.25); background: rgba(9, 11, 18, 0.65);
+    cursor: pointer; overflow: hidden; transition: transform 0.16s ease, border-color 0.2s ease;
+  }
+  .glass:hover { transform: translateY(-2px); border-color: rgba(6, 182, 212, 0.6); }
+  .glass.on {
+    border-color: #22d3ee;
+    background: linear-gradient(180deg, rgba(34, 211, 238, 0.25) 0%, rgba(6, 182, 212, 0.92) 55%, #0284c7 100%);
+    box-shadow: 0 4px 12px rgba(6, 182, 212, 0.38);
+  }
+  .glass.on::after {
+    content: ""; position: absolute; top: 4px; left: 4px; width: 5px; height: 22px;
+    border-radius: 99px; background: rgba(255, 255, 255, 0.35);
+  }
+
+  /* Habits & Addictions */
+  .habit-card {
+    background: rgba(9, 11, 18, 0.62); border: 1px solid var(--border);
+    border-left-width: 4px; border-radius: 14px; padding: 11px 12px;
+  }
+  .habit-card.done { background: linear-gradient(90deg, rgba(16, 185, 129, 0.14) 0%, rgba(9, 11, 18, 0.6) 100%); }
+  .chk {
+    width: 28px; height: 28px; border-radius: 9px;
+    border: 2px solid var(--border-strong); background: rgba(21, 25, 39, 0.9);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 15px; flex-shrink: 0;
+  }
+
+  /* Nutrition & Bars */
+  .hoy-nut-grid { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; margin-bottom: 12px; }
+  .hoy-nut-stat { background: rgba(9, 11, 18, 0.58); border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; }
+  .yazio-hero { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; margin: 6px 0 14px; }
+  .yazio-side { text-align: center; }
+  .yazio-side .val { font-size: 19px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .yazio-side .lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .bar-bg { width: 100%; height: 8px; border-radius: 99px; background: rgba(9, 11, 18, 0.8); overflow: hidden; margin-top: 5px; border: 1px solid var(--border); }
+  .bar-fill { height: 100%; border-radius: 99px; transition: width 0.35s ease; }
+
+  .meal-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: rgba(9, 11, 18, 0.62); border: 1px solid var(--border);
+    border-radius: 12px; padding: 9px 11px; margin-top: 8px;
+  }
+
+  /* Exercises & Hevy */
+  .ex-card {
+    display: flex; align-items: center; gap: 12px;
+    background: linear-gradient(180deg, rgba(28, 34, 54, 0.88) 0%, rgba(18, 22, 36, 0.92) 100%);
+    border: 1px solid var(--border); border-radius: 16px; padding: 10px; margin-bottom: 10px; cursor: pointer;
+  }
+  .ex-card:hover { transform: translateY(-2px); border-color: rgba(139, 92, 246, 0.45); }
+  .ex-thumb {
+    width: 82px; height: 68px; border-radius: 13px;
+    background: radial-gradient(circle at 50% 45%, #232a42 0%, #0b0e17 100%);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 2px;
+  }
+  .ex-thumb svg { width: 100%; height: 100%; display: block; }
+  .ex-detail-stage { width: 100%; max-width: 280px; aspect-ratio: 120 / 100; margin: 0 auto; }
+  .ex-detail-stage svg { width: 100%; height: 100%; display: block; }
+
+  .set-grid { display: grid; grid-template-columns: 26px 1fr 58px 54px 38px; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .set-head { font-size: 10px; color: var(--muted); font-weight: 700; text-align: center; text-transform: uppercase; }
+  .set-row.done { background: rgba(16, 185, 129, 0.16); border-radius: 10px; padding: 3px 0; }
+  .set-chk {
+    width: 36px; height: 34px; border-radius: 10px;
+    background: var(--card2); border: 1px solid var(--border);
+    color: var(--muted); font-weight: 800; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .set-row.done .set-chk { background: linear-gradient(135deg, #10b981, #059669); border-color: #34d399; color: #031f15; }
+
+  .rest-bar {
+    position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
+    width: calc(100% - 28px); max-width: 550px; z-index: 50;
+    background: rgba(27, 24, 45, 0.95); backdrop-filter: blur(16px);
+    border: 1px solid rgba(139, 92, 246, 0.65);
+    box-shadow: 0 14px 36px rgba(0,0,0,0.75);
+    border-radius: 18px; padding: 11px 13px; display: none;
+  }
+  .rest-bar.open { display: block; }
+
+  /* Schedule */
+  .sched-card {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(9, 11, 18, 0.62); border: 1px solid var(--border);
+    border-left-width: 4px; border-radius: 14px; padding: 11px 12px;
+  }
+  .sched-card.done { opacity: 0.55; }
+  .sched-card.done .sc-title { text-decoration: line-through; }
+
+  /* Calendar */
+  .cal-wk { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .cal-cell {
+    aspect-ratio: 1; border-radius: 11px; background: rgba(9, 11, 18, 0.65);
+    border: 1px solid var(--border); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+  .cal-cell.today { box-shadow: 0 0 0 2px #fff; }
+  .cal-dot { width: 4px; height: 4px; border-radius: 99px; background: rgba(255,255,255,0.9); margin-top: 2px; }
+
+  /* Bottom Nav */
+  .bnav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+    background: rgba(15, 19, 31, 0.92); backdrop-filter: blur(18px);
+    border-top: 1px solid var(--border);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+  .bnav-in { max-width: 580px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); }
+  .nav-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; padding: 6px 2px; color: var(--muted); font-size: 10px; font-weight: 700; border-radius: 12px;
+  }
+  .nav-btn svg { width: 22px; height: 22px; }
+  .nav-btn.active { color: #c4b5fd; background: rgba(139, 92, 246, 0.14); }
+
+  /* Modal & Toast */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 80;
+    background: rgba(5, 7, 12, 0.82); backdrop-filter: blur(6px);
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: linear-gradient(180deg, #1b2033 0%, #131726 100%);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
+    border-radius: 24px 24px 0 0; width: 100%; max-width: 580px;
+    max-height: 92vh; overflow-y: auto; padding: 18px 16px 28px;
+  }
+  @media (min-width: 600px) {
+    .modal-bg { align-items: center; padding: 16px; }
+    .modal { border-radius: 22px; max-width: 680px; }
+  }
+
+  /* Responsive Bento Layouts */
+  .bento-hoy, .bento-comidas, .bento-horario, .bento-animo, .bento-active { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; }
+  .bento-routines, .bento-library, .meals-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .bento-library .ex-card { margin-bottom: 0; }
+
+  @media (min-width: 768px) {
+    .bento-routines, .bento-library, .meals-grid { grid-template-columns: repeat(2, 1fr); }
+    .bento-hoy { grid-template-columns: 1.2fr 1fr; }
+    .bento-animo { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (min-width: 1024px) {
+    body { padding-bottom: 28px; }
+    .header, .bnav { display: none !important; }
+    .sidebar {
+      display: flex; flex-direction: column; justify-content: space-between;
+      position: fixed; top: 0; left: 0; bottom: 0; width: 240px; z-index: 40;
+      background: linear-gradient(180deg, rgba(18, 22, 35, 0.96) 0%, rgba(12, 15, 25, 0.98) 100%);
+      border-right: 1px solid var(--border); padding: 18px 14px; overflow-y: auto;
+    }
+    .sb-nav { display: flex; flex-direction: column; gap: 6px; margin: 14px 0; }
+    .sb-btn {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      padding: 10px 12px; border-radius: 12px; font-size: 13px; font-weight: 700;
+      color: var(--muted); text-align: left;
+    }
+    .sb-btn:hover { background: rgba(255,255,255,0.05); color: var(--text); }
+    .sb-btn.active {
+      background: linear-gradient(90deg, rgba(139,92,246,0.26) 0%, rgba(139,92,246,0.08) 100%);
+      color: #fff; border: 1px solid rgba(139,92,246,0.45);
+    }
+    .sb-btn svg { width: 19px; height: 19px; flex-shrink: 0; }
+    main { margin-left: 240px; max-width: 1440px; padding: 22px 26px 36px; }
+    .bento-hoy { grid-template-columns: 1.35fr 1fr; gap: 16px; }
+    .bento-comidas { grid-template-columns: 344px 1fr; gap: 16px; }
+    .bento-horario { grid-template-columns: 1.55fr 1fr; gap: 16px; }
+    .bento-animo { grid-template-columns: 1fr 1.15fr; gap: 16px; }
+    .bento-active { grid-template-columns: 1.55fr 320px; gap: 16px; }
+    .bento-library { grid-template-columns: repeat(3, 1fr); }
+    .sticky-col { position: sticky; top: 20px; }
+    .rest-bar { left: calc(50% + 120px); bottom: 20px; }
+  }
+
+  .toast {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+    z-index: 95; background: rgba(26, 23, 46, 0.96); backdrop-filter: blur(12px);
+    border: 1px solid rgba(139, 92, 246, 0.7); color: #fff;
+    padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.65); display: none; align-items: center; gap: 8px; white-space: nowrap;
+  }
+  .toast.show { display: flex; }
+  .spinner {
+    width: 18px; height: 18px; border: 2px solid var(--border);
+    border-top-color: var(--purple); border-radius: 50%;
+    animation: spin 0.7s linear infinite; display: inline-block;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .muted { color: var(--muted); }
+  .xs { font-size: 12px; }
+  .sm { font-size: 13px; }
+  .bold { font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast"><span id="t-ic">✅</span><span id="t-tx">Guardado</span></div>
+
+<aside id="sidebar" class="sidebar"></aside>
+
+<header class="header">
+  <div class="header-in">
+    <div class="brand">
+      <div class="brand-logo">⚡</div>
+      <div>
+        <h1>Mi Plan Diario</h1>
+        <p id="hdr-sub">Cargando...</p>
+      </div>
+    </div>
+    <div class="row" style="gap:6px;">
+      <button id="hdr-drive-badge" class="badge" onclick="openDriveModal()" title="Sincronización Google Drive">⚠️ Drive</button>
+      <div class="date-bar">
+        <button onclick="shiftDate(-1)" aria-label="Día anterior">◀</button>
+        <button id="hdr-date" onclick="goToday()">Hoy</button>
+        <button id="hdr-next" onclick="shiftDate(1)" aria-label="Día siguiente">▶</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="app-main">
+  <section id="tab-hoy" class="section active"></section>
+  <section id="tab-entreno" class="section"></section>
+  <section id="tab-comidas" class="section"></section>
+  <section id="tab-horario" class="section"></section>
+  <section id="tab-animo" class="section"></section>
+</main>
+
+<div id="rest-bar" class="rest-bar">
+  <div class="row-between" style="margin-bottom:8px;">
+    <div class="row">
+      <span style="font-size:18px;">⏱️</span>
+      <div>
+        <div style="font-size:10px;color:var(--muted);font-weight:800;text-transform:uppercase;">Descanso</div>
+        <div id="rest-time" style="font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;">01:30</div>
+      </div>
+    </div>
+    <div class="row" style="gap:6px;">
+      <button class="btn btn-sm btn-ghost" onclick="adjRest(-15)">-15s</button>
+      <button class="btn btn-sm btn-ghost" onclick="adjRest(15)">+15s</button>
+      <button class="btn btn-sm btn-red" onclick="stopRest()">Saltar</button>
+    </div>
+  </div>
+  <div class="grid-3">
+    <button class="btn btn-sm btn-ghost" onclick="setRestPreset(60)">60s</button>
+    <button class="btn btn-sm btn-ghost" onclick="setRestPreset(90)">90s</button>
+    <button class="btn btn-sm btn-ghost" onclick="setRestPreset(120)">120s</button>
+  </div>
+</div>
+
+<nav class="bnav">
+  <div class="bnav-in">
+    <button class="nav-btn active" data-tab="hoy" onclick="switchTab('hoy')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      <span>Hoy</span>
+    </button>
+    <button class="nav-btn" data-tab="entreno" onclick="switchTab('entreno')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      <span>Entreno</span>
+    </button>
+    <button class="nav-btn" data-tab="comidas" onclick="switchTab('comidas')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8m-4-4h8"/></svg>
+      <span>Comidas</span>
+    </button>
+    <button class="nav-btn" data-tab="horario" onclick="switchTab('horario')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <span>Horario</span>
+    </button>
+    <button class="nav-btn" data-tab="animo" onclick="switchTab('animo')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <span>Ánimo</span>
+    </button>
+  </div>
+</nav>
+
+<div id="modal-bg" class="modal-bg" onclick="if(event.target===this) closeModal()">
+  <div id="modal" class="modal"></div>
+</div>
+
+<script>
+// ============================================================
+// 1. CONSTANTES Y UTILIDADES
+// ============================================================
+const STORAGE_KEY = 'mi_plan_diario_offline_v3';
+const DRIVE_CFG_KEY = 'mi_plan_diario_drive_cfg_v1';
+
+const APPS_SCRIPT_CODE = `// 1. Cambia esta clave secreta por la que quieras (y pon la misma en la app)
+const SECRET_TOKEN = 'MI_CLAVE_SECRETA_123';
+const FILE_NAME = 'mi_plan_diario_sync.json';
+
+function getOrCreateFile() {
+  const files = DriveApp.getFilesByName(FILE_NAME);
+  if (files.hasNext()) return files.next();
+  return DriveApp.createFile(FILE_NAME, '', MimeType.PLAIN_TEXT);
+}
+
+function jsonOut(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  try {
+    const token = (e && e.parameter && e.parameter.token) || '';
+    if (token !== SECRET_TOKEN) return jsonOut({ ok: false, error: 'Token incorrecto' });
+    const file = getOrCreateFile();
+    const content = file.getBlob().getDataAsString().trim();
+    if (!content) return jsonOut({ ok: true, empty: true });
+    return jsonOut({ ok: true, empty: false, data: JSON.parse(content) });
+  } catch (err) {
+    return jsonOut({ ok: false, error: String(err) });
+  }
+}
+
+function doPost(e) {
+  try {
+    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (body.token !== SECRET_TOKEN) return jsonOut({ ok: false, error: 'Token incorrecto' });
+    if (!body.data) return jsonOut({ ok: false, error: 'Sin datos' });
+    const file = getOrCreateFile();
+    file.setContent(JSON.stringify(body.data));
+    return jsonOut({ ok: true, savedAt: Date.now() });
+  } catch (err) {
+    return jsonOut({ ok: false, error: String(err) });
+  }
+}`;
+
+const MOODS = [
+  { level: 1, emoji: '😭', short: 'Muy mal', label: 'Muy mal', color: '#ef4444' },
+  { level: 2, emoji: '😞', short: 'Mal', label: 'Mal', color: '#f97316' },
+  { level: 3, emoji: '😐', short: 'Meh', label: 'Meh', color: '#f59e0b' },
+  { level: 4, emoji: '🙂', short: 'Bien', label: 'Bien', color: '#10b981' },
+  { level: 5, emoji: '😁', short: 'Genial', label: 'Estoy genial', color: '#8b5cf6' }
+];
+
+const MEAL_SLOTS = [
+  { id: 'desayuno', label: 'Desayuno', icon: '☕' },
+  { id: 'almuerzo', label: 'Almuerzo', icon: '🍽️' },
+  { id: 'cena', label: 'Cena', icon: '🌙' },
+  { id: 'snacks', label: 'Snacks', icon: '🍎' }
+];
+
+const SCHED_CATS = {
+  comida: { label: 'Comida', icon: '🍽️', color: '#10b981' },
+  entreno: { label: 'Entreno', icon: '💪', color: '#e11d48' },
+  salud: { label: 'Salud / Hábito', icon: '🧠', color: '#8b5cf6' },
+  trabajo: { label: 'Trabajo / Tareas', icon: '💼', color: '#06b6d4' },
+  ocio: { label: 'Ocio / Descanso', icon: '🎮', color: '#f59e0b' }
+};
+
+const HABIT_EMOJIS = ['📖','🎮','🚶','💪','💧','🥗','🧘','😴','🎸','✍️','🧹','☀️','✅'];
+const HABIT_COLORS = ['#8b5cf6','#06b6d4','#10b981','#e11d48','#f59e0b','#3b82f6'];
+
+const ADDICTION_TEMPLATES = [
+  { name: 'Cerveza normal', icon: '🍺', limit: 0, kcal: 150, altName: 'Cerveza 0,0% Tostada', altKcal: 45 },
+  { name: 'Picoteo por ansiedad', icon: '🍪', limit: 0, kcal: 200, altName: 'Zanahoria / Fruta', altKcal: 50 },
+  { name: 'Tabaco / Vaper', icon: '🚬', limit: 0, kcal: 0, altName: 'Chicle sin azúcar / Respirar', altKcal: 0 },
+  { name: 'Refrescos azucarados', icon: '🥤', limit: 0, kcal: 140, altName: 'Agua con gas / Zero', altKcal: 0 },
+  { name: 'Dulces / Bollería', icon: '🍩', limit: 0, kcal: 300, altName: 'Yogur natural / Fruta', altKcal: 65 },
+  { name: 'Redes sociales (scroll)', icon: '📱', limit: 1, kcal: 0, altName: 'Leer 10 min / Paseo', altKcal: 0 }
+];
+
+function todayKey() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function shiftDateKey(key, delta) {
+  const p = key.split('-').map(Number);
+  const d = new Date(p[0], p[1] - 1, p[2] + delta);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function formatDateES(key) {
+  const p = key.split('-').map(Number);
+  const d = new Date(p[0], p[1] - 1, p[2]);
+  const ds = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const ms = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  return ds[d.getDay()] + ', ' + p[2] + ' ' + ms[p[1] - 1];
+}
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(m) {
+    return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[m];
+  });
+}
+
+let toastTmr = null;
+function showToast(msg, ic) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  document.getElementById('t-ic').textContent = ic || '✅';
+  document.getElementById('t-tx').textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTmr);
+  toastTmr = setTimeout(function() { el.classList.remove('show'); }, 2400);
+}
+
+function playBeep(freq, dur) {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq || 720;
+    g.gain.setValueAtTime(0.14, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (dur || 0.35));
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + (dur || 0.35));
+  } catch (e) {}
+}
+
+function openModal(html) {
+  document.getElementById('modal').innerHTML = html;
+  document.getElementById('modal-bg').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modal-bg').classList.remove('open');
+}
+
+// ============================================================
+// 2. ILUSTRACIONES ANATÓMICAS SVG (ESTILO HEVY / MUSCLEWIKI)
+// ============================================================
+function getExSvg(pose) {
+  const defs = `<defs>
+    <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#64748b"/><stop offset="100%" stop-color="#334155"/></linearGradient>
+    <linearGradient id="ms" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#be123c"/></linearGradient>
+    <linearGradient id="eq" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/></linearGradient>
+  </defs>`;
+  const gnd = `<line x1="8" y1="88" x2="112" y2="88" stroke="#334155" stroke-width="2" stroke-linecap="round"/>`;
+  const arrow = function(d) { return `<path d="${d}" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`; };
+
+  const P = {
+    floor_db: gnd + `<circle cx="24" cy="78" r="6" fill="url(#sk)"/>
+      <path d="M30 82 Q48 76 62 82 L78 66 L94 84" fill="none" stroke="url(#sk)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="46" cy="77" rx="9" ry="5" fill="url(#ms)"/>
+      <path d="M44 74 L44 46" stroke="url(#sk)" stroke-width="6" stroke-linecap="round"/>
+      <rect x="34" y="38" width="20" height="7" rx="3" fill="url(#eq)"/>
+      ${arrow('M44 33 V19 M39 24 L44 19 L49 24')}`,
+    floor_bb: gnd + `<circle cx="22" cy="78" r="6" fill="url(#sk)"/>
+      <path d="M28 82 Q48 76 64 82 L80 66 L96 84" fill="none" stroke="url(#sk)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="46" cy="77" rx="10" ry="5.5" fill="url(#ms)"/>
+      <path d="M44 74 L44 44" stroke="url(#sk)" stroke-width="6" stroke-linecap="round"/>
+      <line x1="22" y1="40" x2="66" y2="40" stroke="#94a3b8" stroke-width="3.5"/>
+      <rect x="24" y="31" width="6" height="18" rx="2" fill="url(#eq)"/><rect x="58" y="31" width="6" height="18" rx="2" fill="url(#eq)"/>
+      ${arrow('M44 31 V17 M39 22 L44 17 L49 22')}`,
+    fly_floor: gnd + `<circle cx="60" cy="24" r="6" fill="url(#sk)"/>
+      <rect x="47" y="32" width="26" height="28" rx="10" fill="url(#sk)"/>
+      <path d="M49 36 Q60 44 71 36 Q71 48 60 48 Q49 48 49 36Z" fill="url(#ms)"/>
+      <path d="M48 38 L22 46 M72 38 L98 46" stroke="url(#sk)" stroke-width="6" stroke-linecap="round"/>
+      <rect x="14" y="42" width="10" height="8" rx="2" fill="url(#eq)"/><rect x="96" y="42" width="10" height="8" rx="2" fill="url(#eq)"/>
+      ${arrow('M24 34 Q42 22 54 32 M96 34 Q78 22 66 32')}`,
+    squeeze: gnd + `<circle cx="24" cy="78" r="6" fill="url(#sk)"/>
+      <path d="M30 82 L64 82 L80 66 L94 84" fill="none" stroke="url(#sk)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="46" cy="76" rx="10" ry="5.5" fill="url(#ms)"/>
+      <path d="M46 74 L46 44" stroke="url(#sk)" stroke-width="7" stroke-linecap="round"/>
+      <rect x="37" y="34" width="8" height="12" rx="2" fill="url(#eq)"/><rect x="47" y="34" width="8" height="12" rx="2" fill="url(#eq)"/>
+      ${arrow('M46 28 V16 M41 21 L46 16 L51 21')}`,
+    pullover: gnd + `<circle cx="32" cy="78" r="6" fill="url(#sk)"/>
+      <path d="M38 82 L68 82 L84 66 L98 84" fill="none" stroke="url(#sk)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="52" cy="76" rx="10" ry="5" fill="url(#ms)"/>
+      <path d="M48 75 L24 46" stroke="url(#sk)" stroke-width="6" stroke-linecap="round"/>
+      <rect x="16" y="38" width="14" height="8" rx="2" fill="url(#eq)"/>
+      ${arrow('M28 36 Q42 24 54 40')}`,
+    pushup: gnd + `<circle cx="88" cy="54" r="6" fill="url(#sk)"/>
+      <path d="M22 82 L80 58" stroke="url(#sk)" stroke-width="9" stroke-linecap="round"/>
+      <ellipse cx="68" cy="64" rx="9" ry="5" transform="rotate(-22 68 64)" fill="url(#ms)"/>
+      <path d="M76 62 L76 85" stroke="url(#sk)" stroke-width="6" stroke-linecap="round"/>
+      ${arrow('M64 46 V32 M59 37 L64 32 L69 37')}`,
+    pushup_inc: gnd + `<rect x="76" y="54" width="28" height="34" rx="4" fill="#1e293b" stroke="#475569"/>
+      <circle cx="84" cy="36" r="6" fill="url(#sk)"/>
+      <path d="M22 82 L76 42" stroke="url(#sk)" stroke-width="9" stroke-linecap="round"/>
+      <ellipse cx="64" cy="51" rx="9" ry="5" transform="rotate(-36 64 51)" fill="url(#ms)"/>
+      <path d="M74 44 L82 56" stroke="url(#sk)" stroke-width="6" stroke-linecap="round"/>
+      ${arrow('M56 34 L66 24 M60 24 L66 24 L66 30')}`,
+    pushup_dec: gnd + `<rect x="12" y="58" width="26" height="30" rx="4" fill="#1e293b" stroke="#475569"/>
+      <circle cx="90" cy="64" r="6" fill="url(#sk)"/>
+      <path d="M34 58 L82 66" stroke="url(#sk)" stroke-width="9" stroke-linecap="round"/>
+      <ellipse cx="70" cy="65" rx="9" ry="5" fill="url(#ms)"/>
+      <path d="M80 68 L80 86" stroke="url(#sk)" stroke-width="6" stroke-linecap="round"/>
+      ${arrow('M70 50 V36 M65 41 L70 36 L75 41')}`,
+    pushup_wide: gnd + `<circle cx="60" cy="38" r="6" fill="url(#sk)"/>
+      <rect x="48" y="46" width="24" height="24" rx="9" fill="url(#sk)"/>
+      <path d="M49 50 H71 V60 H49Z" fill="url(#ms)"/>
+      <path d="M48 52 L22 68 L22 84 M72 52 L98 68 L98 84" fill="none" stroke="url(#sk)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      ${arrow('M60 30 V18 M55 23 L60 18 L65 23')}`,
+    pushup_dia: gnd + `<circle cx="60" cy="38" r="6" fill="url(#sk)"/>
+      <rect x="48" y="46" width="24" height="24" rx="9" fill="url(#sk)"/>
+      <polygon points="60,49 68,58 60,65 52,58" fill="url(#ms)"/>
+      <path d="M48 52 L42 70 L56 84 M72 52 L78 70 L64 84" fill="none" stroke="url(#sk)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      ${arrow('M60 30 V18 M55 23 L60 18 L65 23')}`,
+    row: gnd + `<rect x="20" y="54" width="34" height="34" rx="4" fill="#1e293b" stroke="#475569"/>
+      <circle cx="32" cy="34" r="6" fill="url(#sk)"/>
+      <path d="M38 40 L74 44 L86 84" fill="none" stroke="url(#sk)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="56" cy="42" rx="11" ry="5.5" fill="url(#ms)"/>
+      <path d="M54 46 L54 74" stroke="url(#sk)" stroke-width="6" stroke-linecap="round"/>
+      <rect x="45" y="72" width="18" height="7" rx="2.5" fill="url(#eq)"/>
+      ${arrow('M68 72 V54 M63 59 L68 54 L73 59')}`,
+    row_bb: gnd + `<circle cx="34" cy="34" r="6" fill="url(#sk)"/>
+      <path d="M40 40 L72 50 L80 84 M72 50 L62 84" fill="none" stroke="url(#sk)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="56" cy="45" rx="11" ry="5.5" transform="rotate(16 56 45)" fill="url(#ms)"/>
+      <path d="M50 48 L46 74" stroke="url(#sk)" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="46" cy="76" r="8" fill="url(#eq)"/>
+      ${arrow('M34 74 V56 M29 61 L34 56 L39 61')}`,
+    squat: gnd + `<rect x="74" y="56" width="22" height="32" rx="3" fill="#1e293b" stroke="#475569"/>
+      <circle cx="52" cy="22" r="6" fill="url(#sk)"/>
+      <path d="M52 30 L56 54 L40 66 L44 85" fill="none" stroke="url(#sk)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M55 54 L41 66" stroke="url(#ms)" stroke-width="8" stroke-linecap="round"/>
+      <rect x="36" y="34" width="12" height="8" rx="2" fill="url(#eq)"/>
+      ${arrow('M24 38 V58 M19 53 L24 58 L29 53')}`,
+    rdl: gnd + `<circle cx="34" cy="32" r="6" fill="url(#sk)"/>
+      <path d="M40 38 L70 46 L74 84" fill="none" stroke="url(#sk)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M70 46 L73 74" stroke="url(#ms)" stroke-width="7.5" stroke-linecap="round"/>
+      <path d="M48 44 L48 76" stroke="url(#sk)" stroke-width="6" stroke-linecap="round"/>
+      <rect x="39" y="74" width="18" height="7" rx="2.5" fill="url(#eq)"/>
+      ${arrow('M86 68 V46 M81 51 L86 46 L91 51')}`,
+    lunge: gnd + `<circle cx="58" cy="22" r="6" fill="url(#sk)"/>
+      <path d="M58 30 L58 54 L80 62 L82 85 M58 54 L36 72 L24 85" fill="none" stroke="url(#sk)" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M58 54 L79 62" stroke="url(#ms)" stroke-width="7.5" stroke-linecap="round"/>
+      <rect x="52" y="54" width="12" height="7" rx="2" fill="url(#eq)"/>
+      ${arrow('M94 40 V60 M89 55 L94 60 L99 55')}`,
+    bridge: gnd + `<circle cx="24" cy="78" r="6" fill="url(#sk)"/>
+      <path d="M30 80 L58 54 L82 84" fill="none" stroke="url(#sk)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="58" cy="56" rx="10" ry="6" fill="url(#ms)"/>
+      ${arrow('M58 44 V28 M53 33 L58 28 L63 33')}`,
+    calf: gnd + `<circle cx="58" cy="18" r="6" fill="url(#sk)"/>
+      <path d="M58 26 L58 54 L58 84" fill="none" stroke="url(#sk)" stroke-width="9" stroke-linecap="round"/>
+      <ellipse cx="58" cy="72" rx="5" ry="9" fill="url(#ms)"/>
+      <rect x="44" y="48" width="8" height="12" rx="2" fill="url(#eq)"/><rect x="64" y="48" width="8" height="12" rx="2" fill="url(#eq)"/>
+      ${arrow('M80 76 V56 M75 61 L80 56 L85 61')}`,
+    shoulder: gnd + `<rect x="46" y="58" width="28" height="30" rx="4" fill="#1e293b" stroke="#475569"/>
+      <circle cx="60" cy="28" r="6" fill="url(#sk)"/>
+      <rect x="50" y="36" width="20" height="24" rx="8" fill="url(#sk)"/>
+      <circle cx="48" cy="40" r="5" fill="url(#ms)"/><circle cx="72" cy="40" r="5" fill="url(#ms)"/>
+      <path d="M48 40 L34 26 M72 40 L86 26" stroke="url(#sk)" stroke-width="5.5" stroke-linecap="round"/>
+      <rect x="26" y="18" width="14" height="6" rx="2" fill="url(#eq)"/><rect x="80" y="18" width="14" height="6" rx="2" fill="url(#eq)"/>
+      ${arrow('M60 18 V6 M55 11 L60 6 L65 11')}`,
+    lateral: gnd + `<circle cx="60" cy="22" r="6" fill="url(#sk)"/>
+      <rect x="50" y="30" width="20" height="28" rx="8" fill="url(#sk)"/>
+      <path d="M54 58 L52 84 M66 58 L68 84" stroke="url(#sk)" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="48" cy="34" r="5.5" fill="url(#ms)"/><circle cx="72" cy="34" r="5.5" fill="url(#ms)"/>
+      <path d="M48 34 L22 36 M72 34 L98 36" stroke="url(#sk)" stroke-width="5.5" stroke-linecap="round"/>
+      <rect x="14" y="32" width="9" height="8" rx="2" fill="url(#eq)"/><rect x="97" y="32" width="9" height="8" rx="2" fill="url(#eq)"/>
+      ${arrow('M24 26 Q32 18 40 22 M96 26 Q88 18 80 22')}`,
+    curl: gnd + `<circle cx="58" cy="20" r="6" fill="url(#sk)"/>
+      <path d="M58 28 L58 56 L54 84 M58 56 L64 84" fill="none" stroke="url(#sk)" stroke-width="8" stroke-linecap="round"/>
+      <ellipse cx="64" cy="42" rx="4.5" ry="7.5" fill="url(#ms)"/>
+      <path d="M62 34 L62 50 L78 40" fill="none" stroke="url(#sk)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="76" y="34" width="12" height="7" rx="2.5" fill="url(#eq)"/>
+      ${arrow('M84 52 Q92 42 84 30')}`,
+    triceps: gnd + `<circle cx="58" cy="26" r="6" fill="url(#sk)"/>
+      <path d="M58 34 L58 60 L54 84 M58 60 L64 84" fill="none" stroke="url(#sk)" stroke-width="8" stroke-linecap="round"/>
+      <ellipse cx="52" cy="28" rx="4.5" ry="7" fill="url(#ms)"/>
+      <path d="M52 34 L52 16 L64 24" fill="none" stroke="url(#sk)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="60" y="18" width="12" height="8" rx="2.5" fill="url(#eq)"/>
+      ${arrow('M42 22 V10 M37 15 L42 10 L47 15')}`,
+    plank: gnd + `<circle cx="88" cy="60" r="6" fill="url(#sk)"/>
+      <path d="M22 80 L80 62" stroke="url(#sk)" stroke-width="9" stroke-linecap="round"/>
+      <ellipse cx="54" cy="70" rx="14" ry="5" transform="rotate(-17 54 70)" fill="url(#ms)"/>
+      <path d="M78 65 L78 82 L90 82" fill="none" stroke="url(#sk)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+    core: gnd + `<circle cx="30" cy="64" r="6" fill="url(#sk)"/>
+      <path d="M36 70 Q54 76 68 74 L86 58" fill="none" stroke="url(#sk)" stroke-width="9" stroke-linecap="round"/>
+      <ellipse cx="54" cy="73" rx="12" ry="5" fill="url(#ms)"/>
+      ${arrow('M44 54 Q56 44 68 54')}`,
+    cardio: gnd + `<path d="M16 84 L104 76" stroke="#475569" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="56" cy="22" r="6" fill="url(#sk)"/>
+      <path d="M56 30 L52 54 L68 76 M52 54 L36 78" fill="none" stroke="url(#sk)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="54" cy="64" rx="7" ry="10" fill="url(#ms)"/>
+      ${arrow('M78 36 H98 M93 31 L98 36 L93 41')}`
+  };
+  return `<svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg">${defs}${P[pose] || P.floor_db}</svg>`;
+}
+
+// ============================================================
+// 3. BIBLIOTECA DE 36 EJERCICIOS (10 DE PECHO + 26 RESTO)
+// ============================================================
+const EXERCISES = [
+  // 10 PECHO
+  { id:'ch1', name:'Press en el suelo con mancuernas', muscle:'Pecho', equip:'Mancuernas', pose:'floor_db', tip:'Túmbate boca arriba con rodillas dobladas. Empuja las mancuernas al techo y baja hasta tocar el suelo con los tríceps.', err:'Abrir los codos a 90°; mantenlos a unos 45° del torso.' },
+  { id:'ch2', name:'Press en el suelo con barra', muscle:'Pecho', equip:'Barra', pose:'floor_bb', tip:'Usa la barra conectora de tus mancuernas. Baja controlado hasta que los codos apoyen suavemente y empuja arriba.', err:'Rebotar los codos contra el suelo.' },
+  { id:'ch3', name:'Aperturas en el suelo', muscle:'Pecho', equip:'Mancuernas', pose:'fly_floor', tip:'Brazos casi estirados con ligera flexión de codo. Abre hacia los lados hasta tocar el suelo y cierra apretando el pecho.', err:'Bajar con los brazos totalmente rígidos cargando el hombro.' },
+  { id:'ch4', name:'Squeeze Press en el suelo', muscle:'Pecho', equip:'Mancuernas', pose:'squeeze', tip:'Junta las dos mancuernas pegadas entre sí sobre el pecho y empújalas arriba apretando fuerte una contra otra.', err:'Dejar de presionar las mancuernas durante la subida.' },
+  { id:'ch5', name:'Pullover con mancuerna', muscle:'Pecho', equip:'Mancuernas', pose:'pullover', tip:'Sujeta una mancuerna con ambas manos sobre el pecho, llévala atrás por encima de la cabeza y vuelve controlando.', err:'Arquear en exceso la zona lumbar.' },
+  { id:'ch6', name:'Flexiones clásicas', muscle:'Pecho', equip:'Peso corporal', pose:'pushup', tip:'Cuerpo recto como una tabla, manos algo más anchas que los hombros. Baja el pecho cerca del suelo y empuja.', err:'Dejar caer la cadera o subir primero el glúteo.' },
+  { id:'ch7', name:'Flexiones inclinadas (manos elevadas)', muscle:'Pecho', equip:'Peso corporal', pose:'pushup_inc', tip:'Apoya las manos en una cama, sofá o encimera firme. Ideal para empezar sin sobrecargar hombros ni muñecas.', err:'Encoger los hombros hacia las orejas.' },
+  { id:'ch8', name:'Flexiones declinadas (pies elevados)', muscle:'Pecho', equip:'Peso corporal', pose:'pushup_dec', tip:'Apoya los pies en un escalón o silla baja para enfocar más la parte superior del pecho.', err:'Perder la tensión abdominal y hundir la lumbar.' },
+  { id:'ch9', name:'Flexiones abiertas', muscle:'Pecho', equip:'Peso corporal', pose:'pushup_wide', tip:'Coloca las manos más separadas que el ancho de hombros para estirar más las fibras pectorales.', err:'Hacer repeticiones a medias sin controlar la bajada.' },
+  { id:'ch10', name:'Flexiones diamante', muscle:'Pecho', equip:'Peso corporal', pose:'pushup_dia', tip:'Junta pulgares e índices formando un diamante bajo el pecho. Puedes hacerlas con rodillas apoyadas.', err:'Abrir demasiado los codos hacia fuera.' },
+
+  // 6 ESPALDA
+  { id:'bk1', name:'Remo a una mano con mancuerna', muscle:'Espalda', equip:'Mancuernas', pose:'row', tip:'Apoya mano y rodilla en una silla o cama. Tira de la mancuerna hacia tu cadera pegando el codo al cuerpo.', err:'Tirar hacia el hombro en lugar de hacia la cadera.' },
+  { id:'bk2', name:'Remo inclinado con barra', muscle:'Espalda', equip:'Barra', pose:'row_bb', tip:'Inclina el torso con espalda recta y tira de la barra hacia el ombligo juntando las escápulas.', err:'Redondear la espalda baja.' },
+  { id:'bk3', name:'Remo inclinado con dos mancuernas', muscle:'Espalda', equip:'Mancuernas', pose:'row_bb', tip:'Inclina el torso unos 45° y rema con ambas mancuernas a la vez controlando la bajada.', err:'Usar tirones con la espalda para subir el peso.' },
+  { id:'bk4', name:'Pájaros inclinados (deltoide posterior)', muscle:'Espalda', equip:'Mancuernas', pose:'lateral', tip:'Con el torso inclinado, abre los brazos hacia los lados con poco peso apretando la espalda alta.', err:'Usar demasiado peso y balancear el tronco.' },
+  { id:'bk5', name:'Encogimientos de trapecio', muscle:'Espalda', equip:'Mancuernas', pose:'calf', tip:'De pie con mancuernas a los lados, sube los hombros hacia las orejas, aguanta 1 segundo y baja.', err:'Hacer círculos con los hombros.' },
+  { id:'bk6', name:'Superman en el suelo', muscle:'Espalda', equip:'Peso corporal', pose:'core', tip:'Boca abajo, eleva suavemente pecho y piernas 2 segundos para fortalecer la espalda baja y glúteos.', err:'Dar tirones bruscos con el cuello.' },
+
+  // 6 PIERNAS
+  { id:'lg1', name:'Sentadilla Copa a silla (Goblet)', muscle:'Piernas', equip:'Mancuernas', pose:'squat', tip:'Pon una silla detrás, sujeta una mancuerna en el pecho, baja hasta tocar suavemente la silla y sube.', err:'Dejar que las rodillas se metan hacia dentro.' },
+  { id:'lg2', name:'Peso muerto rumano con mancuernas', muscle:'Piernas', equip:'Mancuernas', pose:'rdl', tip:'Rodillas semidobladas, lleva la cadera hacia atrás bajando las mancuernas pegadas a las piernas y sube apretando glúteo.', err:'Doblar la espalda en vez de empujar la cadera atrás.' },
+  { id:'lg3', name:'Peso muerto rumano con barra', muscle:'Piernas', equip:'Barra', pose:'rdl', tip:'Con la barra pegada a los muslos, baja hasta mitad de la espinilla notando tensión atrás y sube.', err:'Separar la barra del cuerpo.' },
+  { id:'lg4', name:'Zancada atrás con mancuernas', muscle:'Piernas', equip:'Mancuernas', pose:'lunge', tip:'Da un paso largo hacia atrás, baja la rodilla suavemente y vuelve arriba empujando con el talón delantero.', err:'Dar un paso demasiado corto que cargue la rodilla.' },
+  { id:'lg5', name:'Puente de glúteo en el suelo', muscle:'Piernas', equip:'Mancuernas', pose:'bridge', tip:'Tumbado boca arriba con rodillas dobladas y una mancuerna en la cadera, eleva la pelvis y aprieta 1 segundo.', err:'Empujar con la lumbar en lugar de apretar glúteos.' },
+  { id:'lg6', name:'Elevación de gemelos de pie', muscle:'Piernas', equip:'Mancuernas', pose:'calf', tip:'De pie sujetando mancuernas, ponte de puntillas lo máximo posible y baja despacio.', err:'Rebotar rápido sin controlar la bajada.' },
+
+  // 4 HOMBROS
+  { id:'sh1', name:'Press de hombros sentado', muscle:'Hombros', equip:'Mancuernas', pose:'shoulder', tip:'Sentado con espalda recta en silla, empuja las mancuernas desde la altura de las orejas hacia arriba.', err:'Arquear la espalda baja al subir.' },
+  { id:'sh2', name:'Press militar de pie con barra', muscle:'Hombros', equip:'Barra', pose:'shoulder', tip:'Aprieta abdomen y glúteos, empuja la barra por encima de la cabeza en línea recta.', err:'Impulsarte con las piernas si no es push press.' },
+  { id:'sh3', name:'Elevaciones laterales', muscle:'Hombros', equip:'Mancuernas', pose:'lateral', tip:'De pie, eleva los brazos hacia los lados hasta la altura de los hombros con codos ligeramente doblados.', err:'Subir las manos más alto que los codos.' },
+  { id:'sh4', name:'Elevaciones frontales', muscle:'Hombros', equip:'Mancuernas', pose:'lateral', tip:'Eleva las mancuernas al frente hasta la altura de los ojos de forma alterna o simultánea.', err:'Balancear el tronco hacia atrás.' },
+
+  // 3 BÍCEPS
+  { id:'bi1', name:'Curl de bíceps con mancuernas', muscle:'Bíceps', equip:'Mancuernas', pose:'curl', tip:'Codos pegados a las costillas, sube las mancuernas girando las palmas hacia arriba y baja lento.', err:'Balancear la espalda para levantar más peso.' },
+  { id:'bi2', name:'Curl martillo con mancuernas', muscle:'Bíceps', equip:'Mancuernas', pose:'curl', tip:'Sube las mancuernas manteniendo las palmas enfrentadas (como sujetando un martillo).', err:'Adelantar demasiado los codos.' },
+  { id:'bi3', name:'Curl de bíceps con barra', muscle:'Bíceps', equip:'Barra', pose:'curl', tip:'Sujeta la barra al ancho de hombros y flexiona los codos sin mover los hombros.', err:'Dejar caer la barra sin control.' },
+
+  // 3 TRÍCEPS
+  { id:'tr1', name:'Extensión de tríceps sobre cabeza', muscle:'Tríceps', equip:'Mancuernas', pose:'triceps', tip:'Sujeta una mancuerna con ambas manos detrás de la cabeza y extiende los codos hacia el techo.', err:'Abrir mucho los codos hacia fuera.' },
+  { id:'tr2', name:'Patada de tríceps con mancuerna', muscle:'Tríceps', equip:'Mancuernas', pose:'row', tip:'Inclina el torso, fija el codo arriba y extiende el antebrazo hacia atrás apretando el tríceps.', err:'Bajar el codo en cada repetición.' },
+  { id:'tr3', name:'Fondos de tríceps en silla', muscle:'Tríceps', equip:'Peso corporal', pose:'pushup_inc', tip:'Apoya las manos en el borde de una silla firme, baja doblando los codos y empuja arriba.', err:'Alejar demasiado la espalda de la silla.' },
+
+  // 2 CORE
+  { id:'co1', name:'Plancha abdominal (Plank)', muscle:'Core', equip:'Peso corporal', pose:'plank', tip:'Apoya antebrazos y puntas de los pies (o rodillas), cuerpo recto y abdomen firme. Aguanta 20–45 seg.', err:'Hundir la cadera hacia el suelo.' },
+  { id:'co2', name:'Dead Bug (Bicho muerto)', muscle:'Core', equip:'Peso corporal', pose:'core', tip:'Boca arriba con lumbar pegada al suelo, extiende brazo y pierna contrarios despacio sin despegar la espalda.', err:'Arquear la espalda baja al estirar la pierna.' },
+
+  // 2 CARDIO
+  { id:'ca1', name:'Cinta caminadora moderada (4.8 km/h · 4%)', muscle:'Cardio', equip:'Cardio', pose:'cardio', tip:'25–30 min a ritmo constante en el que sudes pero puedas hablar una frase entera sin ahogarte.', err:'Poner inclinación extrema todos los días y acabar agotado.' },
+  { id:'ca2', name:'Ring Fit Adventure (Sesión activa)', muscle:'Cardio', equip:'Cardio', pose:'cardio', tip:'20–30 min de modo aventura o minijuegos. Comodín perfecto para los días con poca motivación.', err:'Saltarte el calentamiento del juego.' }
+];
+
+// ============================================================
+// 4. BASE LOCAL DE ALIMENTOS (~65 ALIMENTOS ESPAÑA)
+// ============================================================
+const LOCAL_FOODS = [
+  // Proteínas
+  { id:'f1', name:'Pechuga de pollo', cat:'Proteína', kcal:115, p:23, c:0, f:2 },
+  { id:'f2', name:'Contramuslo de pollo sin piel', cat:'Proteína', kcal:155, p:20, c:0, f:8 },
+  { id:'f3', name:'Carne picada magra de ternera', cat:'Proteína', kcal:160, p:21, c:0, f:8 },
+  { id:'f4', name:'Hamburguesa magra de ternera', cat:'Proteína', kcal:175, p:20, c:2, f:9 },
+  { id:'f5', name:'Filete de ternera', cat:'Proteína', kcal:145, p:22, c:0, f:6 },
+  { id:'f6', name:'Lomo de cerdo magro', cat:'Proteína', kcal:143, p:22, c:0, f:5 },
+  { id:'f7', name:'Pechuga de pavo a la plancha', cat:'Proteína', kcal:110, p:24, c:0, f:1 },
+  { id:'f8', name:'Merluza', cat:'Proteína', kcal:82, p:17, c:0, f:1.5 },
+  { id:'f9', name:'Salmón fresco', cat:'Proteína', kcal:208, p:20, c:0, f:13 },
+  { id:'f10', name:'Lubina', cat:'Proteína', kcal:97, p:18, c:0, f:2.5 },
+  { id:'f11', name:'Dorada', cat:'Proteína', kcal:105, p:19, c:0, f:3 },
+  { id:'f12', name:'Bacalao fresco', cat:'Proteína', kcal:82, p:18, c:0, f:0.7 },
+  { id:'f13', name:'Atún al natural (escurrido)', cat:'Proteína', kcal:108, p:24, c:0, f:1 },
+  { id:'f14', name:'Atún en aceite de oliva (escurrido)', cat:'Proteína', kcal:190, p:24, c:0, f:10 },
+  { id:'f15', name:'Huevo entero (1 ud ≈ 60g)', cat:'Proteína', kcal:143, p:13, c:1, f:10 },
+  { id:'f16', name:'Claras de huevo', cat:'Proteína', kcal:52, p:11, c:0.7, f:0.2 },
+  { id:'f17', name:'Jamón serrano magro', cat:'Proteína', kcal:195, p:30, c:0, f:8 },
+  { id:'f18', name:'Pechuga de pavo lonchas (90% carne)', cat:'Proteína', kcal:95, p:19, c:1.5, f:1.5 },
+  { id:'f19', name:'Queso fresco batido 0%', cat:'Lácteo', kcal:46, p:8, c:3.5, f:0.2 },
+  { id:'f20', name:'Yogur natural sin azúcar', cat:'Lácteo', kcal:62, p:4, c:4.5, f:3.2 },
+  { id:'f21', name:'Leche semidesnatada', cat:'Lácteo', kcal:46, p:3.2, c:4.8, f:1.6, unit:'ml' },
+  { id:'f22', name:'Leche desnatada', cat:'Lácteo', kcal:34, p:3.3, c:4.9, f:0.2, unit:'ml' },
+  { id:'f22b', name:'Leche entera', cat:'Lácteo', kcal:62, p:3.2, c:4.7, f:3.5, unit:'ml' },
+  { id:'f22c', name:'Bebida de avena sin azúcar', cat:'Bebida', kcal:42, p:0.8, c:6.8, f:1.2, unit:'ml' },
+  { id:'f23', name:'Queso Burgos 0%', cat:'Lácteo', kcal:75, p:11, c:4, f:1 },
+
+  // Verduras permitidas
+  { id:'f24', name:'Lechuga', cat:'Verdura', kcal:15, p:1.4, c:2.9, f:0.2 },
+  { id:'f25', name:'Canónigos', cat:'Verdura', kcal:21, p:2, c:3.6, f:0.4 },
+  { id:'f26', name:'Cebolla', cat:'Verdura', kcal:40, p:1.1, c:9.3, f:0.1 },
+  { id:'f27', name:'Pimiento rojo', cat:'Verdura', kcal:31, p:1, c:6, f:0.3 },
+  { id:'f28', name:'Pimiento verde', cat:'Verdura', kcal:20, p:0.9, c:4.6, f:0.2 },
+  { id:'f29', name:'Calabacín', cat:'Verdura', kcal:17, p:1.2, c:3.1, f:0.3 },
+  { id:'f30', name:'Zanahoria', cat:'Verdura', kcal:41, p:0.9, c:9.6, f:0.2 },
+  { id:'f31', name:'Acelgas cocidas y escurridas', cat:'Verdura', kcal:20, p:1.9, c:4.1, f:0.1 },
+  { id:'f32', name:'Tomate natural triturado', cat:'Verdura', kcal:24, p:1.1, c:4.5, f:0.2 },
+  { id:'f33', name:'Tomate ensalada', cat:'Verdura', kcal:18, p:0.9, c:3.9, f:0.2 },
+  { id:'f34', name:'Ajo', cat:'Verdura', kcal:149, p:6.4, c:33, f:0.5 },
+
+  // Legumbres y Carbohidratos
+  { id:'f35', name:'Lentejas cocidas (bote lavadas)', cat:'Legumbre', kcal:116, p:9, c:20, f:0.4 },
+  { id:'f36', name:'Garbanzos cocidos (bote lavados)', cat:'Legumbre', kcal:139, p:7.5, c:21, f:2.2 },
+  { id:'f37', name:'Alubias blancas cocidas (bote)', cat:'Legumbre', kcal:114, p:7.8, c:19, f:0.5 },
+  { id:'f38', name:'Patata cruda / cocida / airfryer', cat:'Carbohidrato', kcal:77, p:2, c:17, f:0.1 },
+  { id:'f39', name:'Boniato asado', cat:'Carbohidrato', kcal:86, p:1.6, c:20, f:0.1 },
+  { id:'f40', name:'Arroz blanco cocido', cat:'Carbohidrato', kcal:130, p:2.7, c:28, f:0.3 },
+  { id:'f41', name:'Arroz integral cocido', cat:'Carbohidrato', kcal:112, p:2.6, c:23, f:0.9 },
+  { id:'f42', name:'Pasta cocida', cat:'Carbohidrato', kcal:131, p:5, c:25, f:1.1 },
+  { id:'f43', name:'Pan de barra / tostada', cat:'Carbohidrato', kcal:265, p:9, c:51, f:2 },
+  { id:'f44', name:'Pan integral', cat:'Carbohidrato', kcal:247, p:10, c:43, f:3.4 },
+  { id:'f45', name:'Corn Flakes (copos de maíz)', cat:'Carbohidrato', kcal:378, p:7, c:84, f:0.9 },
+  { id:'f46', name:'Copos de avena', cat:'Carbohidrato', kcal:375, p:13, c:60, f:7 },
+  { id:'f47', name:'Tortitas de maíz / arroz', cat:'Carbohidrato', kcal:385, p:8, c:81, f:2.5 },
+
+  // Frutas
+  { id:'f48', name:'Manzana', cat:'Fruta', kcal:52, p:0.3, c:14, f:0.2 },
+  { id:'f49', name:'Plátano', cat:'Fruta', kcal:89, p:1.1, c:23, f:0.3 },
+  { id:'f50', name:'Naranja', cat:'Fruta', kcal:47, p:0.9, c:12, f:0.1 },
+  { id:'f51', name:'Mandarina', cat:'Fruta', kcal:53, p:0.8, c:13, f:0.3 },
+  { id:'f52', name:'Pera', cat:'Fruta', kcal:57, p:0.4, c:15, f:0.1 },
+  { id:'f53', name:'Fresas', cat:'Fruta', kcal:32, p:0.7, c:7.7, f:0.3 },
+  { id:'f54', name:'Sandía', cat:'Fruta', kcal:30, p:0.6, c:7.6, f:0.2 },
+  { id:'f55', name:'Kiwi', cat:'Fruta', kcal:61, p:1.1, c:15, f:0.5 },
+
+  // Grasas, Bebidas y Extras
+  { id:'f56', name:'Aceite de oliva virgen extra', cat:'Grasa', kcal:884, p:0, c:0, f:100, unit:'ml' },
+  { id:'f57', name:'Nueces naturales', cat:'Grasa', kcal:654, p:15, c:14, f:65 },
+  { id:'f58', name:'Almendras naturales', cat:'Grasa', kcal:579, p:21, c:22, f:50 },
+  { id:'f59', name:'Cerveza normal', cat:'Bebida', kcal:43, p:0.5, c:3.6, f:0, unit:'ml' },
+  { id:'f60', name:'Cerveza 0,0% Tostada', cat:'Bebida', kcal:15, p:0.3, c:3.2, f:0, unit:'ml' },
+  { id:'f61', name:'Café solo', cat:'Bebida', kcal:2, p:0.1, c:0, f:0, unit:'ml' },
+  { id:'f61b', name:'Café con leche semidesnatada', cat:'Bebida', kcal:30, p:2, c:3, f:1, unit:'ml' },
+  { id:'f61c', name:'Café con leche desnatada', cat:'Bebida', kcal:22, p:2, c:3, f:0.2, unit:'ml' },
+  { id:'f61d', name:'Té / Infusión sin azúcar', cat:'Bebida', kcal:1, p:0, c:0, f:0, unit:'ml' },
+  { id:'f61e', name:'Zumo de naranja natural', cat:'Bebida', kcal:45, p:0.7, c:10.4, f:0.2, unit:'ml' },
+  { id:'f62', name:'Refresco Zero / Light', cat:'Bebida', kcal:1, p:0, c:0, f:0, unit:'ml' },
+  { id:'f63', name:'Gazpacho envasado', cat:'Verdura', kcal:45, p:0.9, c:4.5, f:2.5, unit:'ml' },
+  { id:'f64', name:'Caldo de pollo desgrasado', cat:'Extra', kcal:12, p:1.5, c:0.5, f:0.3, unit:'ml' },
+  { id:'f65', name:'Chocolate negro 85%', cat:'Extra', kcal:598, p:9, c:24, f:48 }
+];
+
+// ============================================================
+// 5. ESTADO INICIAL Y CARGA DEFENSIVA (100% LOCALSTORAGE)
+// ============================================================
+function getDefaultState() {
+  return {
+    meta: { updatedAt: 0 },
+    goals: { kcal: 2000, protein: 150, carbs: 190, fat: 65 },
+    waterGoal: 8,
+    habits: [
+      { id: 'h_lectura', name: 'Lectura (15 min)', icon: '📖', color: '#8b5cf6' },
+      { id: 'h_juegos', name: 'Videojuegos (desconexión)', icon: '🎮', color: '#06b6d4' },
+      { id: 'h_paseo', name: 'Paseo / Cinta', icon: '🚶', color: '#10b981' },
+      { id: 'h_entreno', name: 'Entreno del día', icon: '💪', color: '#e11d48' }
+    ],
+    addictions: [
+      { id: 'ad_beer', name: 'Cerveza normal', icon: '🍺', limit: 0, altName: 'Cerveza 0,0% Tostada', kcal: 150, altKcal: 45 },
+      { id: 'ad_snack', name: 'Picoteo por ansiedad', icon: '🍪', limit: 0, altName: 'Zanahoria / Fruta', kcal: 200, altKcal: 50 }
+    ],
+    routines: [
+      { id: 'rt_full', name: 'Fuerza Casa Base (L-X-V)', desc: 'Full body sencillo con mancuernas y silla', exercises: [
+        { exId: 'lg1', sets: 3, reps: 10 }, { exId: 'ch1', sets: 3, reps: 10 },
+        { exId: 'bk1', sets: 3, reps: 10 }, { exId: 'sh1', sets: 3, reps: 10 }, { exId: 'bi1', sets: 2, reps: 12 }
+      ]},
+      { id: 'rt_pecho', name: 'Pecho y Brazos en Casa', desc: 'Enfoque pecho con mancuernas, barra y flexiones', exercises: [
+        { exId: 'ch2', sets: 3, reps: 10 }, { exId: 'ch3', sets: 3, reps: 12 },
+        { exId: 'ch7', sets: 3, reps: 10 }, { exId: 'tr1', sets: 3, reps: 12 }, { exId: 'bi2', sets: 3, reps: 12 }
+      ]},
+      { id: 'rt_espalda', name: 'Espalda, Pierna y Core', desc: 'Cadena posterior y estabilidad lumbar', exercises: [
+        { exId: 'lg2', sets: 3, reps: 10 }, { exId: 'bk2', sets: 3, reps: 10 },
+        { exId: 'lg5', sets: 3, reps: 12 }, { exId: 'co1', sets: 3, reps: 30 }, { exId: 'co2', sets: 3, reps: 10 }
+      ]},
+      { id: 'rt_cardio', name: 'Cardio Moderado / Ring Fit', desc: 'Quemar grasa sin sobrecargar articulaciones', exercises: [
+        { exId: 'ca1', sets: 1, reps: 30 }, { exId: 'ca2', sets: 1, reps: 25 }
+      ]}
+    ],
+    recipes: [
+      { id: 'rec_lentejas', name: 'Lentejas con pimientos y ternera', kcal: 495, p: 42, c: 44, f: 15, note: '200g lentejas cocidas + 120g ternera magra + 100g pimiento + 50g cebolla + 5g aceite' },
+      { id: 'rec_pollo_af', name: 'Pollo especiado + patata en Airfryer', kcal: 460, p: 48, c: 36, f: 12, note: '200g pechuga + 200g patata + ensalada + 5g aceite (190°C · 18 min)' },
+      { id: 'rec_merluza_ac', name: 'Merluza a la plancha + acelgas cocidas', kcal: 270, p: 36, c: 9, f: 9, note: '200g merluza + 200g acelgas escurridas + 6g aceite' }
+    ],
+    customFoods: [],
+    scheduleTemplate: [
+      { id: 'st1', start: '08:30', end: '09:00', title: 'Desayuno tranquilo + Agua', cat: 'comida', note: '' },
+      { id: 'st2', start: '14:00', end: '14:45', title: 'Comida principal (lista cerrada)', cat: 'comida', note: '' },
+      { id: 'st3', start: '18:30', end: '19:15', title: 'Entreno en casa / Cinta moderada', cat: 'entreno', note: 'Mínimo ridículo: 5 min si hay caos' },
+      { id: 'st4', start: '21:00', end: '21:30', title: 'Cena ligera (plancha / airfryer)', cat: 'comida', note: '' },
+      { id: 'st5', start: '22:30', end: '23:00', title: 'Lectura / Desconexión', cat: 'salud', note: '' }
+    ],
+    fasting: { active: false, startTime: null, targetHours: 16, open: false },
+    pomoCustom: { focus: 25, short: 5, long: 15, cycles: 4 },
+    workoutsHistory: [],
+    days: {}
+  };
+}
+
+let state = getDefaultState();
+let selectedDate = todayKey();
+let currentTab = 'hoy';
+let workoutSubtab = 'rutinas';
+let libMuscle = 'Todos';
+let libEquip = 'Todos';
+let libSearch = '';
+let activeWorkout = null;
+let workoutTimerInt = null;
+let restSeconds = 0;
+let restInterval = null;
+
+// Estado Pomodoro
+let pomo = { mode: 'focus', preset: '25/5', remaining: 25 * 60, total: 25 * 60, running: false, interval: null, cycle: 1, task: '' };
+
+// Estado Modal Comidas
+let foodModalSlot = 'almuerzo';
+let foodModalTab = 'local';
+let localSearch = '';
+let onlineSearch = '';
+let onlineResults = [];
+let onlineLoading = false;
+let onlineError = '';
+let dishDraft = { name: '', servings: 1, items: [] };
+let mixer = { method: 'airfryer', protein: 'f1', pGrams: 180, vegs: ['f27','f29'], vGrams: 150, carb: 'f38', cGrams: 180, oil: 10 };
+
+// Estado Ánimo / Historial
+let moodView = 'calendario';
+let moodRange = 14;
+let calY = new Date().getFullYear();
+let calM = new Date().getMonth();
+let resetConfirm = false;
+
+// Estado Sincronización Google Drive (Apps Script)
+let driveCfg = { scriptUrl: '', token: '', autoSync: true, lastSyncAt: null };
+let driveStatus = 'unconfigured'; // unconfigured | syncing | synced | offline | error
+let driveLastError = '';
+let driveDebounceTmr = null;
+let lastVisSyncAt = 0;
+
+// Estado PWA / Instalación con icono
+const PWA_ICON_URL = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%238b5cf6'/%3E%3Cstop offset='52%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cpath d='M292 86L134 282h112l-26 144 158-196H266z' fill='%23ffffff'/%3E%3C/svg%3E";
+let deferredInstallPrompt = null;
+
+function isStandaloneMode() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+function isLocalFileProtocol() {
+  return ['file:', 'content:', 'blob:'].includes(window.location.protocol);
+}
+
+function setupPwaManifest() {
+  try {
+    const manifest = {
+      name: 'Mi Plan Diario',
+      short_name: 'Mi Plan',
+      description: 'Seguimiento diario de entrenos, comidas, hábitos y estado de ánimo',
+      start_url: window.location.href,
+      display: 'standalone',
+      orientation: 'portrait-primary',
+      background_color: '#090b12',
+      theme_color: '#090b12',
+      icons: [
+        { src: PWA_ICON_URL, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+        { src: PWA_ICON_URL, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+      ]
+    };
+    const link = document.getElementById('pwa-manifest');
+    if (link) {
+      link.setAttribute('href', 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest)));
+    }
+  } catch (e) {}
+}
+
+window.addEventListener('beforeinstallprompt', function(e) {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  renderSidebar();
+  if (currentTab === 'hoy') renderHoy();
+});
+
+async function triggerInstallApp() {
+  if (deferredInstallPrompt) {
+    try {
+      deferredInstallPrompt.prompt();
+      const res = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      if (res && res.outcome === 'accepted') showToast('¡Instalando Mi Plan Diario!', '📲');
+      renderSidebar();
+      return;
+    } catch (e) {}
+  }
+  openInstallModal();
+}
+
+function openInstallModal() {
+  const local = isLocalFileProtocol();
+  openModal(`
+    <div class="row-between" style="margin-bottom:12px;">
+      <h3 style="margin:0;font-size:16px;">📲 Instalar con icono propio</h3>
+      <button class="btn btn-sm btn-ghost" onclick="closeModal()">✕</button>
+    </div>
+    <div class="stack">
+      ${local ? `
+        <div class="hoy-nut-stat" style="border-color:rgba(245,158,11,0.45);background:rgba(245,158,11,0.1);">
+          <div class="xs bold" style="color:var(--amber);margin-bottom:4px;">⚠️ ¿Por qué Chrome y Vivaldi no dejan instalarla?</div>
+          <div class="xs">Estás abriendo el archivo directamente desde la memoria del dispositivo (<code>${esc(window.location.protocol)}</code>). Por seguridad, Chrome y Vivaldi bloquean el botón <em>Instalar / Añadir a pantalla de inicio</em> en archivos locales.</div>
+        </div>
+        <div class="hoy-nut-stat">
+          <div class="xs bold" style="color:var(--emerald);margin-bottom:4px;">✅ Opción 1 (Recomendada · Gratis · Móvil y PC)</div>
+          <div class="xs muted" style="line-height:1.5;">
+            1. Renombra este archivo a <strong>index.html</strong>.<br>
+            2. Súbelo gratis a <strong>GitHub Pages</strong> o <strong>Cloudflare Pages</strong> (te da un enlace <code>https://...</code> propio).<br>
+            3. Abre ese enlace en Chrome o Vivaldi → menú <strong>⋮ → Añadir a pantalla de inicio / Instalar aplicación</strong>. Tendrá su icono ⚡ y abrirá a pantalla completa sin barras.
+          </div>
+        </div>
+        <div class="hoy-nut-stat">
+          <div class="xs bold" style="color:#c4b5fd;margin-bottom:4px;">📱 Opción 2 (Sin subirlo a internet · Solo Android)</div>
+          <div class="xs muted" style="line-height:1.5;">
+            Instala la app gratuita <strong>Shortcut Maker</strong> desde Google Play → pulsa <strong>Archivos</strong> → elige <code>mi_plan_diario.html</code> → personaliza el icono → pulsa <strong>Crear acceso directo</strong>.
+          </div>
+        </div>
+      ` : `
+        <div class="hoy-nut-stat" style="border-color:rgba(16,185,129,0.45);">
+          <div class="xs bold" style="color:var(--emerald);margin-bottom:4px;">✅ Lista para instalar desde web HTTPS</div>
+          <div class="xs muted" style="line-height:1.5;">
+            <strong>En Android (Chrome / Vivaldi):</strong> Pulsa el menú <strong>⋮</strong> arriba a la derecha → <strong>Añadir a pantalla de inicio</strong> → elige <strong>Instalar</strong> o <strong>Crear acceso directo</strong>.<br><br>
+            <strong>En PC (Chrome / Vivaldi):</strong> Pulsa el icono de instalar en la barra de direcciones o ve al menú → <strong>Guardar y compartir → Instalar / Crear acceso directo</strong>.
+          </div>
+        </div>
+      `}
+      <button class="btn btn-purple btn-sm btn-full" onclick="closeModal()">Entendido</button>
+    </div>
+  `);
+}
+
+function loadDriveCfg() {
+  try {
+    const raw = localStorage.getItem(DRIVE_CFG_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      driveCfg = {
+        scriptUrl: String(p.scriptUrl || '').trim(),
+        token: String(p.token || '').trim(),
+        autoSync: p.autoSync !== false,
+        lastSyncAt: p.lastSyncAt || null
+      };
+    }
+  } catch (e) {
+    driveCfg = { scriptUrl: '', token: '', autoSync: true, lastSyncAt: null };
+  }
+  updateDriveStatusInitial();
+}
+
+function saveDriveCfg() {
+  try {
+    localStorage.setItem(DRIVE_CFG_KEY, JSON.stringify(driveCfg));
+  } catch (e) {}
+}
+
+function isDriveConfigured() {
+  return Boolean(driveCfg.scriptUrl && driveCfg.token);
+}
+
+function updateDriveStatusInitial() {
+  if (!isDriveConfigured()) driveStatus = 'unconfigured';
+  else if (!navigator.onLine) driveStatus = 'offline';
+  else if (driveCfg.lastSyncAt) driveStatus = 'synced';
+  else driveStatus = 'unconfigured';
+}
+
+function getDriveBadgeInfo() {
+  if (!isDriveConfigured()) return { text: '⚠️ Configurar Drive', short: '⚠️ Drive', cls: 'badge-amber' };
+  if (!navigator.onLine || driveStatus === 'offline') return { text: '📴 Offline', short: '📴 Offline', cls: '' };
+  if (driveStatus === 'syncing') return { text: '🔄 Sincronizando...', short: '🔄 Sync...', cls: 'badge-purple' };
+  if (driveStatus === 'error') return { text: '❌ Error sync', short: '❌ Error', cls: 'badge-red' };
+  return { text: '☁️ Sincronizado', short: '☁️ Sync', cls: 'badge-emerald' };
+}
+
+function refreshDriveBadges() {
+  const info = getDriveBadgeInfo();
+  const hdr = document.getElementById('hdr-drive-badge');
+  if (hdr) {
+    hdr.className = 'badge ' + info.cls;
+    hdr.textContent = info.short;
+  }
+  renderSidebar();
+}
+
+function scheduleDrivePush() {
+  if (!isDriveConfigured() || !driveCfg.autoSync || !navigator.onLine) return;
+  clearTimeout(driveDebounceTmr);
+  driveDebounceTmr = setTimeout(function() {
+    pushToDrive(false);
+  }, 2500);
+}
+
+async function pushToDrive(manual) {
+  if (!isDriveConfigured()) {
+    if (manual) showToast('Configura primero la URL y clave de Drive', '⚠️');
+    return false;
+  }
+  if (!navigator.onLine) {
+    driveStatus = 'offline';
+    refreshDriveBadges();
+    if (manual) showToast('Sin conexión a internet', '📴');
+    return false;
+  }
+  driveStatus = 'syncing';
+  driveLastError = '';
+  refreshDriveBadges();
+  try {
+    const res = await fetch(driveCfg.scriptUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ token: driveCfg.token, data: state })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    if (!json || !json.ok) throw new Error((json && json.error) || 'Respuesta inválida de Apps Script');
+    driveCfg.lastSyncAt = Date.now();
+    saveDriveCfg();
+    driveStatus = 'synced';
+    refreshDriveBadges();
+    if (manual) showToast('☁️ Subido a Google Drive', '✅');
+    return true;
+  } catch (err) {
+    driveStatus = 'error';
+    driveLastError = err && err.message ? err.message : 'Error de conexión';
+    refreshDriveBadges();
+    if (manual) showToast('Error al subir: ' + driveLastError, '❌');
+    return false;
+  }
+}
+
+async function pullFromDrive(forceOverwrite) {
+  if (!isDriveConfigured()) {
+    if (forceOverwrite) showToast('Configura primero Google Drive', '⚠️');
+    return { ok: false };
+  }
+  if (!navigator.onLine) {
+    driveStatus = 'offline';
+    refreshDriveBadges();
+    if (forceOverwrite) showToast('Sin conexión a internet', '📴');
+    return { ok: false };
+  }
+  driveStatus = 'syncing';
+  driveLastError = '';
+  refreshDriveBadges();
+  try {
+    const url = driveCfg.scriptUrl + '?token=' + encodeURIComponent(driveCfg.token) + '&t=' + Date.now();
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    if (!json || !json.ok) throw new Error((json && json.error) || 'Token o URL incorrectos');
+
+    if (json.empty || !json.data) {
+      driveStatus = 'synced';
+      refreshDriveBadges();
+      return { ok: true, empty: true };
+    }
+
+    const remote = json.data;
+    const remoteTs = (remote.meta && Number(remote.meta.updatedAt)) || 0;
+    const localTs = (state.meta && Number(state.meta.updatedAt)) || 0;
+
+    if (forceOverwrite || remoteTs > localTs) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(remote));
+      loadState();
+      driveCfg.lastSyncAt = Date.now();
+      saveDriveCfg();
+      driveStatus = 'synced';
+      renderHeader();
+      renderCurrentTab();
+      showToast('☁️ Actualizado desde Google Drive', '☁️');
+      return { ok: true, updatedLocal: true };
+    }
+    return { ok: true, localNewer: localTs > remoteTs, same: localTs === remoteTs };
+  } catch (err) {
+    driveStatus = 'error';
+    driveLastError = err && err.message ? err.message : 'Error al conectar';
+    refreshDriveBadges();
+    if (forceOverwrite) showToast('Error al descargar: ' + driveLastError, '❌');
+    return { ok: false, error: driveLastError };
+  }
+}
+
+async function syncWithDrive(manual) {
+  if (!isDriveConfigured()) {
+    if (manual) openDriveModal();
+    return;
+  }
+  const r = await pullFromDrive(false);
+  if (!r.ok) {
+    if (manual) showToast('Error sync: ' + (r.error || 'Revisa URL/Clave'), '❌');
+    return;
+  }
+  if (r.empty || r.localNewer) {
+    await pushToDrive(manual);
+  } else {
+    driveCfg.lastSyncAt = Date.now();
+    saveDriveCfg();
+    driveStatus = 'synced';
+    refreshDriveBadges();
+    if (manual && !r.updatedLocal) showToast('☁️ Ya estabas sincronizado', '✅');
+  }
+}
+
+function openDriveModal() {
+  const info = getDriveBadgeInfo();
+  const lastTxt = driveCfg.lastSyncAt ? new Date(driveCfg.lastSyncAt).toLocaleString('es-ES') : 'Nunca';
+  openModal(`
+    <div class="row-between" style="margin-bottom:12px;">
+      <h3 style="margin:0;font-size:16px;">☁️ Sincronización Google Drive</h3>
+      <button class="btn btn-sm btn-ghost" onclick="closeModal()">✕</button>
+    </div>
+    <div class="row-between" style="margin-bottom:10px;background:rgba(9,11,18,0.6);padding:9px 12px;border-radius:12px;border:1px solid var(--border);">
+      <span class="badge ${info.cls}">${info.text}</span>
+      <span class="xs muted">Última: ${esc(lastTxt)}</span>
+    </div>
+    ${driveLastError ? `<div class="xs" style="color:#fecaca;background:var(--red-soft);border:1px solid rgba(239,68,68,0.4);padding:8px 10px;border-radius:10px;margin-bottom:10px;">❌ ${esc(driveLastError)}</div>` : ''}
+    <div class="stack" style="margin-bottom:12px;">
+      <div>
+        <label class="xs muted">URL del Web App (Google Apps Script)</label>
+        <input id="drv-url" class="input" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(driveCfg.scriptUrl)}">
+      </div>
+      <div>
+        <label class="xs muted">Clave secreta (Token)</label>
+        <input id="drv-tok" type="password" class="input" placeholder="Tu clave secreta" value="${esc(driveCfg.token)}">
+      </div>
+      <label class="row-between" style="background:rgba(9,11,18,0.55);padding:10px 12px;border-radius:12px;border:1px solid var(--border);cursor:pointer;">
+        <span class="xs bold">Sincronización automática al guardar</span>
+        <input id="drv-auto" type="checkbox" ${driveCfg.autoSync ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--emerald);">
+      </label>
+      <button class="btn btn-emerald btn-full" onclick="saveAndTestDrive()">💾 Guardar y probar conexión</button>
+      <div class="grid-2">
+        <button class="btn btn-purple btn-sm" onclick="pushToDrive(true).then(function(){ openDriveModal(); })">⬆️ Subir ahora a Drive</button>
+        <button class="btn btn-ghost btn-sm" onclick="pullFromDrive(true).then(function(){ openDriveModal(); })">⬇️ Descargar de Drive</button>
+      </div>
+      ${isDriveConfigured() ? `<button class="btn btn-danger btn-xs btn-full" onclick="disconnectDrive()">🗑️ Desconectar Google Drive</button>` : ''}
+    </div>
+
+    <details style="background:rgba(9,11,18,0.6);border:1px solid var(--border);border-radius:12px;padding:10px;">
+      <summary class="xs bold" style="cursor:pointer;color:#c4b5fd;">📄 Ver código del Google Apps Script</summary>
+      <div class="xs muted" style="margin:8px 0;">Pégalo en <strong>script.google.com</strong>, cambia <code>MI_CLAVE_SECRETA_123</code> y dale a <em>Implementar → Nueva implementación → Aplicación web (Acceso: Cualquier persona)</em>.</div>
+      <textarea id="apps-script-ta" readonly style="width:100%;height:160px;background:#05070d;border:1px solid var(--border);border-radius:8px;padding:8px;font-size:11px;font-family:monospace;color:#e2e8f0;">${esc(APPS_SCRIPT_CODE)}</textarea>
+      <button class="btn btn-xs btn-purple btn-full" style="margin-top:8px;" onclick="copyAppsScript()">📋 Copiar código del Script</button>
+    </details>
+  `);
+}
+
+async function saveAndTestDrive() {
+  const url = (document.getElementById('drv-url').value || '').trim();
+  const tok = (document.getElementById('drv-tok').value || '').trim();
+  const auto = document.getElementById('drv-auto').checked;
+  if (!url || !tok) { showToast('Introduce URL y clave secreta', '⚠️'); return; }
+  driveCfg.scriptUrl = url;
+  driveCfg.token = tok;
+  driveCfg.autoSync = auto;
+  saveDriveCfg();
+  await syncWithDrive(true);
+  openDriveModal();
+}
+
+function disconnectDrive() {
+  clearTimeout(driveDebounceTmr);
+  driveCfg = { scriptUrl: '', token: '', autoSync: true, lastSyncAt: null };
+  driveStatus = 'unconfigured';
+  driveLastError = '';
+  saveDriveCfg();
+  refreshDriveBadges();
+  closeModal();
+  showToast('Google Drive desconectado', '🗑️');
+}
+
+function copyAppsScript() {
+  const ta = document.getElementById('apps-script-ta');
+  if (!ta) return;
+  ta.select();
+  ta.setSelectionRange(0, 99999);
+  try {
+    document.execCommand('copy');
+    showToast('Código copiado al portapapeles', '📋');
+  } catch (e) {
+    showToast('Selecciona y copia el texto manualmente', 'ℹ️');
+  }
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) { state = getDefaultState(); return; }
+    const p = JSON.parse(raw);
+    const def = getDefaultState();
+    state = {
+      meta: { updatedAt: (p.meta && Number(p.meta.updatedAt)) || 0 },
+      goals: Object.assign({}, def.goals, p.goals || {}),
+      waterGoal: Number(p.waterGoal) > 0 ? Number(p.waterGoal) : def.waterGoal,
+      habits: Array.isArray(p.habits) ? p.habits : def.habits,
+      addictions: Array.isArray(p.addictions) ? p.addictions : def.addictions,
+      routines: Array.isArray(p.routines) && p.routines.length ? p.routines : def.routines,
+      recipes: Array.isArray(p.recipes) && p.recipes.length ? p.recipes : def.recipes,
+      customFoods: Array.isArray(p.customFoods) ? p.customFoods : [],
+      scheduleTemplate: Array.isArray(p.scheduleTemplate) ? p.scheduleTemplate : def.scheduleTemplate,
+      fasting: Object.assign({}, def.fasting, p.fasting || {}),
+      pomoCustom: Object.assign({}, def.pomoCustom, p.pomoCustom || {}),
+      workoutsHistory: Array.isArray(p.workoutsHistory) ? p.workoutsHistory : [],
+      days: (p.days && typeof p.days === 'object') ? p.days : {}
+    };
+  } catch (e) {
+    console.error('Error cargando localStorage:', e);
+    state = getDefaultState();
+  }
+}
+
+function saveState(skipSync) {
+  try {
+    if (!state.meta) state.meta = { updatedAt: 0 };
+    if (!skipSync) state.meta.updatedAt = Date.now();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (!skipSync) scheduleDrivePush();
+  } catch (e) {
+    showToast('Error al guardar en memoria local', '⚠️');
+  }
+}
+
+function getDay(key) {
+  const k = key || selectedDate;
+  if (!state.days[k]) {
+    state.days[k] = {
+      water: 0,
+      habits: {},
+      addictions: {},
+      meals: { desayuno: [], almuerzo: [], cena: [], snacks: [] },
+      burnedKcal: 0,
+      mood: null,
+      moodNote: '',
+      pantsFit: '',
+      energy: 0,
+      pomodoros: 0,
+      schedule: null
+    };
+  }
+  const d = state.days[k];
+  if (!d.meals) d.meals = { desayuno: [], almuerzo: [], cena: [], snacks: [] };
+  if (!d.habits) d.habits = {};
+  if (!d.addictions) d.addictions = {};
+  return d;
+}
+
+function getAllFoods() {
+  return state.customFoods.concat(LOCAL_FOODS);
+}
+
+function getDayNutrition(day) {
+  let kcal = 0, p = 0, c = 0, f = 0;
+  MEAL_SLOTS.forEach(function(s) {
+    (day.meals[s.id] || []).forEach(function(it) {
+      kcal += Number(it.kcal || 0);
+      p += Number(it.p || 0);
+      c += Number(it.c || 0);
+      f += Number(it.f || 0);
+    });
+  });
+  return { kcal: Math.round(kcal), p: Math.round(p), c: Math.round(c), f: Math.round(f) };
+}
+
+function calcGlobalStreak() {
+  let streak = 0;
+  let k = todayKey();
+  for (let i = 0; i < 365; i++) {
+    const d = state.days[k];
+    const hasAct = d && (
+      d.water > 0 ||
+      Object.values(d.habits || {}).some(Boolean) ||
+      getDayNutrition(d).kcal > 0 ||
+      d.burnedKcal > 0 ||
+      d.mood
+    );
+    if (hasAct) streak++;
+    else if (i > 0) break;
+    k = shiftDateKey(k, -1);
+  }
+  return streak;
+}
+
+function calcHabitStreak(hid) {
+  let s = 0, k = selectedDate;
+  for (let i = 0; i < 365; i++) {
+    const d = state.days[k];
+    if (d && d.habits && d.habits[hid]) s++;
+    else if (i > 0) break;
+    k = shiftDateKey(k, -1);
+  }
+  return s;
+}
+
+function calcAddictionStreak(aid) {
+  let s = 0, k = selectedDate;
+  for (let i = 0; i < 365; i++) {
+    const d = state.days[k];
+    const cnt = (d && d.addictions && d.addictions[aid]) ? Number(d.addictions[aid].count || 0) : 0;
+    if (cnt === 0 && d) s++;
+    else if (cnt > 0) break;
+    else if (i > 0) break;
+    k = shiftDateKey(k, -1);
+  }
+  return s;
+}
+
+// ============================================================
+// 6. NAVEGACIÓN, HEADER Y SIDEBAR PC
+// ============================================================
+const TAB_ORDER = ['hoy', 'entreno', 'comidas', 'horario', 'animo'];
+
+function switchTab(tab, swipeDir) {
+  currentTab = tab;
+  document.querySelectorAll('.section').forEach(function(s) {
+    s.classList.remove('active', 'slide-left', 'slide-right');
+  });
+  const sec = document.getElementById('tab-' + tab);
+  if (sec) {
+    sec.classList.add('active');
+    if (swipeDir === 'left') sec.classList.add('slide-left');
+    else if (swipeDir === 'right') sec.classList.add('slide-right');
+  }
+  document.querySelectorAll('.nav-btn').forEach(function(b) {
+    b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+  });
+  renderHeader();
+  renderCurrentTab();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function isSwipeIgnoredTarget(el) {
+  let cur = el;
+  while (cur && cur !== document.body) {
+    if (cur.classList && cur.classList.contains('chips')) return true;
+    const tag = cur.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+    if (cur.scrollWidth > cur.clientWidth + 4) {
+      const ov = window.getComputedStyle(cur).overflowX;
+      if (ov === 'auto' || ov === 'scroll') return true;
+    }
+    cur = cur.parentElement;
+  }
+  return false;
+}
+
+function initTouchSwipe() {
+  const mainEl = document.getElementById('app-main');
+  if (!mainEl) return;
+  let startX = 0, startY = 0, startTime = 0, ignore = false;
+
+  mainEl.addEventListener('touchstart', function(e) {
+    const modalOpen = document.getElementById('modal-bg').classList.contains('open');
+    if (modalOpen || !e.touches || e.touches.length !== 1 || isSwipeIgnoredTarget(e.target)) {
+      ignore = true;
+      return;
+    }
+    ignore = false;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    startTime = Date.now();
+  }, { passive: true });
+
+  mainEl.addEventListener('touchend', function(e) {
+    if (ignore || !e.changedTouches || e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    const dt = Date.now() - startTime;
+
+    // Requiere un gesto horizontal claro (>= 60px), más horizontal que vertical y rápido
+    if (dt > 700 || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+
+    const idx = TAB_ORDER.indexOf(currentTab);
+    if (idx === -1) return;
+
+    if (dx < 0 && idx < TAB_ORDER.length - 1) {
+      switchTab(TAB_ORDER[idx + 1], 'left');
+    } else if (dx > 0 && idx > 0) {
+      switchTab(TAB_ORDER[idx - 1], 'right');
+    }
+  }, { passive: true });
+}
+
+function shiftDate(delta) {
+  const nk = shiftDateKey(selectedDate, delta);
+  if (nk > todayKey()) return;
+  selectedDate = nk;
+  renderHeader();
+  renderCurrentTab();
+}
+
+function goToday() {
+  selectedDate = todayKey();
+  renderHeader();
+  renderCurrentTab();
+}
+
+function renderHeader() {
+  const isToday = selectedDate === todayKey();
+  const sub = document.getElementById('hdr-sub');
+  const dBtn = document.getElementById('hdr-date');
+  const nBtn = document.getElementById('hdr-next');
+  if (sub) sub.textContent = formatDateES(selectedDate) + ' · 🔥 ' + calcGlobalStreak() + 'd racha';
+  if (dBtn) dBtn.textContent = isToday ? 'Hoy' : formatDateES(selectedDate).slice(4);
+  if (nBtn) nBtn.disabled = isToday;
+  const info = getDriveBadgeInfo();
+  const hdrDrv = document.getElementById('hdr-drive-badge');
+  if (hdrDrv) {
+    hdrDrv.className = 'badge ' + info.cls;
+    hdrDrv.textContent = info.short;
+  }
+  renderSidebar();
+}
+
+function renderSidebar() {
+  const sb = document.getElementById('sidebar');
+  if (!sb) return;
+  const day = getDay();
+  const nut = getDayNutrition(day);
+  const rem = state.goals.kcal - nut.kcal + (day.burnedKcal || 0);
+  const mood = day.mood ? MOODS.find(function(m) { return m.level === day.mood; }) : null;
+  const isToday = selectedDate === todayKey();
+  const drvInfo = getDriveBadgeInfo();
+  const navItems = [
+    { id: 'hoy', label: 'Hoy', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>' },
+    { id: 'entreno', label: 'Entreno', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>' },
+    { id: 'comidas', label: 'Comidas', icon: '<circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v8m-4-4h8"/>' },
+    { id: 'horario', label: 'Horario', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>' },
+    { id: 'animo', label: 'Ánimo', icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>' }
+  ];
+
+  sb.innerHTML = `
+    <div>
+      <div class="brand" style="margin-bottom:14px;">
+        <div class="brand-logo">⚡</div>
+        <div><h1>Mi Plan Diario</h1><p>🔥 ${calcGlobalStreak()}d de racha</p></div>
+      </div>
+      <div class="date-bar" style="justify-content:space-between;margin-bottom:10px;">
+        <button onclick="shiftDate(-1)">◀</button>
+        <button onclick="goToday()">${isToday ? 'Hoy' : formatDateES(selectedDate)}</button>
+        <button onclick="shiftDate(1)" ${isToday ? 'disabled' : ''}>▶</button>
+      </div>
+      <div class="sb-nav">
+        ${navItems.map(function(n) {
+          return `<button class="sb-btn ${currentTab===n.id?'active':''}" onclick="switchTab('${n.id}')">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${n.icon}</svg>
+            <span>${n.label}</span>
+          </button>`;
+        }).join('')}
+      </div>
+    </div>
+    <div class="stack" style="gap:8px;padding-top:12px;border-top:1px solid var(--border);">
+      <div style="background:rgba(9,11,18,0.65);border:1px solid var(--border);border-radius:13px;padding:10px;">
+        <div class="row-between xs" style="margin-bottom:4px;"><span class="muted">Restantes</span><strong style="color:${rem>=0?'var(--emerald)':'var(--red)'};">${rem} kcal</strong></div>
+        <div class="row-between xs" style="margin-bottom:4px;"><span class="muted">Agua</span><strong style="color:var(--cyan);">${day.water||0}/${state.waterGoal} vasos</strong></div>
+        <div class="row-between xs"><span class="muted">Ánimo</span><strong>${mood ? mood.emoji + ' ' + mood.short : '—'}</strong></div>
+      </div>
+      <div class="row" style="gap:6px;">
+        <button class="badge ${drvInfo.cls}" style="flex:1;justify-content:center;padding:7px 8px;" onclick="openDriveModal()">${drvInfo.text}</button>
+        <button class="btn btn-xs btn-ghost" onclick="syncWithDrive(true)" title="Sincronizar ahora">🔄</button>
+      </div>
+      ${!isStandaloneMode() ? `<button class="btn btn-xs btn-purple btn-full" onclick="triggerInstallApp()">📲 Instalar con icono</button>` : ''}
+      <div class="grid-2">
+        <button class="btn btn-xs btn-ghost" onclick="exportJSON()">⬇ Exportar</button>
+        <label class="btn btn-xs btn-ghost" style="cursor:pointer;">⬆ Importar<input type="file" accept=".json" style="display:none;" onchange="importJSON(event)"></label>
+      </div>
+    </div>
+  `;
+}
+
+function renderCurrentTab() {
+  if (currentTab === 'hoy') renderHoy();
+  else if (currentTab === 'entreno') renderEntreno();
+  else if (currentTab === 'comidas') renderComidas();
+  else if (currentTab === 'horario') renderHorario();
+  else if (currentTab === 'animo') renderAnimo();
+}
+
+// ============================================================
+// 7. PESTAÑA 1: HOY (DASHBOARD)
+// ============================================================
+function renderHoy() {
+  const day = getDay();
+  const nut = getDayNutrition(day);
+  const totalBudget = Math.max(1, state.goals.kcal + (day.burnedKcal || 0));
+  const rem = state.goals.kcal - nut.kcal + (day.burnedKcal || 0);
+  const pctKcal = Math.min(100, Math.round((nut.kcal / totalBudget) * 100));
+  const ringR = 40, ringC = 2 * Math.PI * ringR;
+  const ringOff = ringC * (1 - Math.min(1, nut.kcal / totalBudget));
+
+  const el = document.getElementById('tab-hoy');
+  el.innerHTML = `<div class="bento-hoy">
+    <div class="stack">
+      <!-- Resumen Nutricional Ampliado -->
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-title">
+          <span>🍽️ Resumen nutricional</span>
+          <button class="btn btn-xs btn-purple" onclick="switchTab('comidas')">Abrir Comidas →</button>
+        </div>
+        <div class="hoy-nut-grid">
+          <div style="position:relative;width:100px;height:100px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <svg width="100" height="100" viewBox="0 0 100 100" style="transform:rotate(-90deg);filter:drop-shadow(0 0 10px ${rem>=0?'rgba(16,185,129,0.28)':'rgba(239,68,68,0.34)'});">
+              <circle cx="50" cy="50" r="${ringR}" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="9"/>
+              <circle cx="50" cy="50" r="${ringR}" fill="none" stroke="${rem>=0?'var(--emerald)':'var(--red)'}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${ringC}" stroke-dashoffset="${ringOff}"/>
+            </svg>
+            <div style="position:absolute;text-align:center;">
+              <div style="font-size:18px;font-weight:900;line-height:1.1;color:${rem>=0?'#fff':'var(--red)'};">${rem}</div>
+              <div style="font-size:9px;color:var(--muted);font-weight:700;text-transform:uppercase;">Restantes</div>
+            </div>
+          </div>
+          <div class="stack" style="gap:8px;">
+            <div class="grid-2">
+              <div class="hoy-nut-stat">
+                <div style="font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;">Consumidas</div>
+                <div style="font-size:16px;font-weight:900;">${nut.kcal} <span class="xs muted">/ ${state.goals.kcal}</span></div>
+              </div>
+              <div class="hoy-nut-stat">
+                <div style="font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;">Quemadas</div>
+                <div style="font-size:16px;font-weight:900;color:var(--amber);">+${day.burnedKcal || 0} <span class="xs muted">kcal</span></div>
+              </div>
+            </div>
+            <div>
+              <div class="row-between" style="font-size:11px;margin-bottom:4px;">
+                <span class="muted">Progreso diario</span>
+                <strong style="color:${rem>=0?'var(--emerald)':'var(--red)'};">${pctKcal}%</strong>
+              </div>
+              <div class="bar-bg" style="height:10px;margin-top:0;"><div class="bar-fill" style="width:${pctKcal}%;background:${rem>=0?'var(--emerald)':'var(--red)'};"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="grid-3" style="padding-top:10px;border-top:1px solid var(--border);gap:10px;">
+          ${[
+            { lb:'Proteínas', v:nut.p, g:state.goals.protein, col:'var(--emerald)' },
+            { lb:'Carbos', v:nut.c, g:state.goals.carbs, col:'var(--cyan)' },
+            { lb:'Grasas', v:nut.f, g:state.goals.fat, col:'var(--amber)' }
+          ].map(function(m) {
+            const mp = Math.min(100, Math.round((m.v / Math.max(1, m.g)) * 100));
+            return `<div>
+              <div class="row-between" style="font-size:11px;"><span class="muted">${m.lb}</span><strong>${m.v}/${m.g}g</strong></div>
+              <div class="bar-bg" style="height:7px;"><div class="bar-fill" style="width:${mp}%;background:${m.col};"></div></div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <!-- Ánimo rápido -->
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-title"><span>🧠 ¿Cómo te sientes hoy?</span><span class="xs muted">${day.mood ? MOODS[day.mood-1].label : 'Toca un nivel'}</span></div>
+        <div class="mood-grid">
+          ${MOODS.map(function(m) {
+            const sel = day.mood === m.level;
+            return `<button class="mood-btn ${sel?'sel':''}" style="${sel?'border-color:'+m.color+';background:'+m.color+'24;':''}" onclick="setMood(${m.level})">
+              <span class="em">${m.emoji}</span>
+              <span class="lb">${m.short}</span>
+            </button>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <!-- Hábitos diarios editables -->
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-title">
+          <span>✅ Hábitos diarios</span>
+          <button class="btn btn-xs btn-purple" onclick="openHabitModal()">+ Nuevo</button>
+        </div>
+        <div class="stack" style="gap:8px;">
+          ${state.habits.length ? state.habits.map(function(h) {
+            const done = !!(day.habits && day.habits[h.id]);
+            const st = calcHabitStreak(h.id);
+            return `<div class="habit-card ${done?'done':''}" style="border-left-color:${h.color};">
+              <div class="row-between">
+                <div class="row" style="flex:1;cursor:pointer;" onclick="toggleHabit('${h.id}')">
+                  <div class="chk" style="${done?'background:'+h.color+';border-color:'+h.color+';color:#fff;':''}">${done?'✓':''}</div>
+                  <div>
+                    <div class="sm bold">${h.icon} ${esc(h.name)}</div>
+                    <div class="xs muted">🔥 ${st}d racha</div>
+                  </div>
+                </div>
+                <button class="btn btn-xs btn-ghost" onclick="openHabitModal('${h.id}')">✏️ Editar</button>
+              </div>
+            </div>`;
+          }).join('') : `<div class="xs muted" style="text-align:center;padding:10px;">Sin hábitos. Pulsa "+ Nuevo" para crear uno.</div>`}
+        </div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <!-- Control de adicciones -->
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-title">
+          <span>🛡️ Control de adicciones</span>
+          <button class="btn btn-xs btn-purple" onclick="openAddictionModal()">+ Añadir</button>
+        </div>
+        <div class="stack" style="gap:9px;">
+          ${state.addictions.map(function(ad) {
+            const rec = day.addictions[ad.id] || { count: 0, alt: 0 };
+            const streak = calcAddictionStreak(ad.id);
+            const col = rec.count === 0 ? 'var(--emerald)' : (rec.count <= ad.limit ? 'var(--amber)' : 'var(--red)');
+            const badgeCls = rec.count === 0 ? 'badge-emerald' : (rec.count <= ad.limit ? 'badge-amber' : 'badge-red');
+            return `<div style="background:rgba(9,11,18,0.62);border:1px solid ${col}55;border-left:4px solid ${col};border-radius:14px;padding:11px;">
+              <div class="row-between" style="margin-bottom:8px;">
+                <div>
+                  <div class="sm bold">${ad.icon} ${esc(ad.name)}</div>
+                  <div class="row" style="gap:5px;margin-top:3px;">
+                    <span class="badge ${badgeCls}">🛡️ ${streak}d limpio</span>
+                    <span class="xs muted">Límite: ${ad.limit}/día</span>
+                  </div>
+                </div>
+                <div class="row" style="gap:5px;">
+                  ${ad.kcal > 0 ? `<button class="btn btn-xs btn-ghost" onclick="logAddictionSnack('${ad.id}',false)" title="Sumar a Snacks">+ Snacks</button>` : ''}
+                  <button class="btn btn-xs btn-ghost" onclick="openAddictionModal('${ad.id}')">✏️</button>
+                </div>
+              </div>
+              <div class="row-between" style="margin-bottom:${ad.altName?'7px':'0'};">
+                <span class="xs muted">Consumido hoy</span>
+                <div class="row" style="gap:8px;">
+                  <button class="btn-icon" onclick="adjAddiction('${ad.id}','count',-1)">-</button>
+                  <strong style="min-width:22px;text-align:center;color:${col};font-size:16px;">${rec.count}</strong>
+                  <button class="btn-icon" onclick="adjAddiction('${ad.id}','count',1)">+</button>
+                </div>
+              </div>
+              ${ad.altName ? `<div class="row-between" style="padding-top:7px;border-top:1px solid var(--border);">
+                <div class="xs" style="color:var(--emerald);">✨ ${esc(ad.altName)} ${ad.altKcal>0?`<button class="btn btn-xs btn-ghost" style="margin-left:4px;padding:2px 6px;" onclick="logAddictionSnack('${ad.id}',true)">+Snacks</button>`:''}</div>
+                <div class="row" style="gap:8px;">
+                  <button class="btn-icon" onclick="adjAddiction('${ad.id}','alt',-1)">-</button>
+                  <strong style="min-width:22px;text-align:center;color:var(--emerald);">${rec.alt}</strong>
+                  <button class="btn-icon" onclick="adjAddiction('${ad.id}','alt',1)">+</button>
+                </div>
+              </div>` : ''}
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <!-- Vasos de agua -->
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-title">
+          <span>💧 Agua diaria (${day.water || 0} / ${state.waterGoal} vasos)</span>
+          <button class="btn btn-xs btn-ghost" onclick="openWaterGoalModal()">✏️ Meta</button>
+        </div>
+        <div class="water-grid">
+          ${Array.from({ length: Math.max(state.waterGoal, day.water || 0) }).map(function(_, i) {
+            return `<div class="glass ${i < (day.water||0) ? 'on' : ''}" onclick="setWater(${i + 1})"></div>`;
+          }).join('')}
+        </div>
+        <div class="grid-2">
+          <button class="btn btn-sm btn-ghost" onclick="adjWater(-1)">- 1 vaso</button>
+          <button class="btn btn-sm btn-emerald" onclick="adjWater(1)">+ 1 vaso (250 ml)</button>
+        </div>
+      </div>
+
+      <!-- Progreso sin báscula -->
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-title"><span>📏 Progreso sin báscula</span><span class="xs muted">Cero agobio</span></div>
+        <div class="xs muted" style="margin-bottom:6px;">Ajuste de pantalón / cinturón</div>
+        <div class="grid-3" style="margin-bottom:12px;">
+          ${['Más flojo','Igual','Más apretado'].map(function(opt) {
+            const on = day.pantsFit === opt;
+            return `<button class="btn btn-xs ${on?'btn-emerald':'btn-ghost'}" onclick="setPantsFit('${opt}')">${opt}</button>`;
+          }).join('')}
+        </div>
+        <div class="xs muted" style="margin-bottom:6px;">Nivel de energía hoy (1 a 5)</div>
+        <div class="grid-4" style="grid-template-columns:repeat(5,1fr);">
+          ${[1,2,3,4,5].map(function(n) {
+            const on = day.energy === n;
+            return `<button class="btn btn-xs ${on?'btn-purple':'btn-ghost'}" onclick="setEnergy(${n})">⚡ ${n}</button>`;
+          }).join('')}
+        </div>
+      </div>
+
+      ${!isStandaloneMode() ? `
+      <div class="card" style="margin-bottom:0;padding:12px 14px;">
+        <div class="row-between">
+          <div>
+            <div class="xs bold">📲 ¿Quieres el icono en tu móvil o PC?</div>
+            <div class="xs muted">${isLocalFileProtocol() ? 'Mira cómo crear el acceso directo' : 'Instala la app en pantalla de inicio'}</div>
+          </div>
+          <button class="btn btn-xs btn-purple" onclick="triggerInstallApp()">Instalar</button>
+        </div>
+      </div>` : ''}
+    </div>
+  </div>`;
+}
+
+function setMood(lvl) {
+  getDay().mood = lvl;
+  saveState(); renderHeader(); renderCurrentTab();
+  showToast('Ánimo registrado: ' + MOODS[lvl - 1].label, MOODS[lvl - 1].emoji);
+}
+function toggleHabit(id) {
+  const d = getDay();
+  d.habits[id] = !d.habits[id];
+  saveState(); renderHeader(); renderHoy();
+}
+function setWater(n) {
+  const d = getDay();
+  d.water = (d.water === n) ? n - 1 : n;
+  saveState(); renderHeader(); renderHoy();
+}
+function adjWater(delta) {
+  const d = getDay();
+  d.water = Math.max(0, (d.water || 0) + delta);
+  saveState(); renderHeader(); renderHoy();
+}
+function openWaterGoalModal() {
+  openModal(`<div class="row-between" style="margin-bottom:12px;"><h3 style="margin:0;">💧 Meta diaria de agua</h3><button class="btn btn-sm btn-ghost" onclick="closeModal()">✕</button></div>
+    <div class="stack">
+      <label class="xs muted">Número de vasos diarios (250 ml c/u)</label>
+      <input id="wg-in" type="number" min="1" max="20" class="input" value="${state.waterGoal}">
+      <button class="btn btn-emerald btn-full" onclick="saveWaterGoal()">Guardar meta</button>
+    </div>`);
+}
+function saveWaterGoal() {
+  const v = Math.max(1, Math.min(20, Number(document.getElementById('wg-in').value) || 8));
+  state.waterGoal = v; saveState(); closeModal(); renderHeader(); renderHoy(); showToast('Meta de agua actualizada', '💧');
+}
+function setPantsFit(val) { getDay().pantsFit = val; saveState(); renderHoy(); showToast('Ajuste guardado', '📏'); }
+function setEnergy(val) { getDay().energy = val; saveState(); renderHoy(); }
+
+function adjAddiction(aid, field, delta) {
+  const d = getDay();
+  if (!d.addictions[aid]) d.addictions[aid] = { count: 0, alt: 0 };
+  d.addictions[aid][field] = Math.max(0, (d.addictions[aid][field] || 0) + delta);
+  saveState(); renderHoy();
+}
+
+function logAddictionSnack(aid, isAlt) {
+  const ad = state.addictions.find(function(a) { return a.id === aid; });
+  if (!ad) return;
+  const kcal = isAlt ? (ad.altKcal || 0) : (ad.kcal || 0);
+  const name = isAlt ? ad.altName : ad.name;
+  getDay().meals.snacks.push({ id: 'm_' + Date.now(), name: name, grams: 1, unit: 'ud', kcal: kcal, p: 0, c: Math.round(kcal/4), f: 0 });
+  saveState(); renderHeader(); renderHoy();
+  showToast('Añadido a Snacks (' + kcal + ' kcal)', '🍽️');
+}
+
+function openHabitModal(hid) {
+  const h = hid ? state.habits.find(function(x) { return x.id === hid; }) : { id:'', name:'', icon:'📖', color:'#8b5cf6' };
+  openModal(`
+    <div class="row-between" style="margin-bottom:12px;">
+      <h3 style="margin:0;">${hid ? '✏️ Editar hábito' : '+ Nuevo hábito'}</h3>
+      <button class="btn btn-sm btn-ghost" onclick="closeModal()">✕</button>
+    </div>
+    <div class="stack">
+      <input id="hb-name" class="input" placeholder="Nombre del hábito" value="${esc(h.name)}">
+      <div>
+        <div class="xs muted" style="margin-bottom:6px;">Icono</div>
+        <div class="chips">${HABIT_EMOJIS.map(function(em) {
+          return `<button class="chip hb-em ${h.icon===em?'active':''}" onclick="document.querySelectorAll('#modal .hb-em').forEach(b=>b.classList.remove('active'));this.classList.add('active');document.getElementById('hb-icon').value='${em}';">${em}</button>`;
+        }).join('')}</div>
+        <input type="hidden" id="hb-icon" value="${esc(h.icon)}">
+      </div>
+      <div>
+        <div class="xs muted" style="margin-bottom:6px;">Color de acento</div>
+        <div class="row" style="gap:8px;">${HABIT_COLORS.map(function(c) {
+          return `<button style="width:32px;height:32px;border-radius:10px;background:${c};border:2px solid ${h.color===c?'#fff':'transparent'};" onclick="document.getElementById('hb-color').value='${c}';this.parentNode.querySelectorAll('button').forEach(b=>b.style.borderColor='transparent');this.style.borderColor='#fff';"></button>`;
+        }).join('')}</div>
+        <input type="hidden" id="hb-color" value="${esc(h.color)}">
+      </div>
+      <button class="btn btn-purple btn-full" onclick="saveHabit('${hid || ''}')">Guardar hábito</button>
+      ${hid ? `<div id="hb-del-box"><button class="btn btn-danger btn-sm btn-full" onclick="document.getElementById('hb-del-box').innerHTML='<div class=row><button class=\\'btn btn-red btn-sm\\' style=flex:1 onclick=deleteHabit(\\'${hid}\\')>Confirmar borrado</button><button class=\\'btn btn-ghost btn-sm\\' onclick=closeModal()>Cancelar</button></div>'">🗑️ Eliminar hábito</button></div>` : ''}
+    </div>
+  `);
+}
+function saveHabit(hid) {
+  const name = document.getElementById('hb-name').value.trim();
+  if (!name) { showToast('Escribe un nombre', '⚠️'); return; }
+  const icon = document.getElementById('hb-icon').value || '✅';
+  const color = document.getElementById('hb-color').value || '#8b5cf6';
+  if (hid) {
+    const h = state.habits.find(function(x) { return x.id === hid; });
+    if (h) { h.name = name; h.icon = icon; h.color = color; }
+  } else {
+    state.habits.push({ id: 'h_' + Date.now(), name: name, icon: icon, color: color });
+  }
+  saveState(); closeModal(); renderHoy(); showToast('Hábito guardado', '✅');
+}
+function deleteHabit(hid) {
+  state.habits = state.habits.filter(function(x) { return x.id !== hid; });
+  saveState(); closeModal(); renderHoy(); showToast('Hábito eliminado', '🗑️');
+}
+
+function openAddictionModal(aid) {
+  const ad = aid ? state.addictions.find(function(x) { return x.id === aid; }) : { id:'', name:'', icon:'🛡️', limit:0, altName:'', kcal:0, altKcal:0 };
+  openModal(`
+    <div class="row-between" style="margin-bottom:12px;">
+      <h3 style="margin:0;">${aid ? '✏️ Editar control' : '+ Añadir control de adicción'}</h3>
+      <button class="btn btn-sm btn-ghost" onclick="closeModal()">✕</button>
+    </div>
+    ${!aid ? `<div style="margin-bottom:10px;">
+      <div class="xs muted" style="margin-bottom:6px;">Plantillas rápidas (1 toque)</div>
+      <div class="chips">${ADDICTION_TEMPLATES.map(function(t, i) {
+        return `<button class="chip" onclick="applyAddictionTpl(${i})">${t.icon} ${esc(t.name)}</button>`;
+      }).join('')}</div>
+    </div>` : ''}
+    <div class="stack">
+      <div class="grid-2">
+        <div><label class="xs muted">Nombre</label><input id="ad-name" class="input" value="${esc(ad.name)}" placeholder="Ej: Cerveza normal"></div>
+        <div><label class="xs muted">Emoji</label><input id="ad-icon" class="input" value="${esc(ad.icon)}"></div>
+      </div>
+      <div class="grid-2">
+        <div><label class="xs muted">Límite diario</label><input id="ad-lim" type="number" min="0" class="input" value="${ad.limit}"></div>
+        <div><label class="xs muted">Kcal unidad (opc.)</label><input id="ad-kcal" type="number" min="0" class="input" value="${ad.kcal||0}"></div>
+      </div>
+      <div class="grid-2">
+        <div><label class="xs muted">Alternativa saludable</label><input id="ad-alt" class="input" value="${esc(ad.altName||'')}" placeholder="Ej: 0,0% Tostada"></div>
+        <div><label class="xs muted">Kcal alternativa</label><input id="ad-akcal" type="number" min="0" class="input" value="${ad.altKcal||0}"></div>
+      </div>
+      <button class="btn btn-purple btn-full" onclick="saveAddiction('${aid||''}')">Guardar control</button>
+      ${aid ? `<div id="ad-del-box"><button class="btn btn-danger btn-sm btn-full" onclick="document.getElementById('ad-del-box').innerHTML='<div class=row><button class=\\'btn btn-red btn-sm\\' style=flex:1 onclick=deleteAddiction(\\'${aid}\\')>Confirmar borrado</button><button class=\\'btn btn-ghost btn-sm\\' onclick=closeModal()>Cancelar</button></div>'">🗑️ Eliminar</button></div>` : ''}
+    </div>
+  `);
+}
+function applyAddictionTpl(idx) {
+  const t = ADDICTION_TEMPLATES[idx];
+  if (!t) return;
+  document.getElementById('ad-name').value = t.name;
+  document.getElementById('ad-icon').value = t.icon;
+  document.getElementById('ad-lim').value = t.limit;
+  document.getElementById('ad-kcal').value = t.kcal;
+  document.getElementById('ad-alt').value = t.altName;
+  document.getElementById('ad-akcal').value = t.altKcal;
+}
+function saveAddiction(aid) {
+  const name = document.getElementById('ad-name').value.trim();
+  if (!name) { showToast('Escribe un nombre', '⚠️'); return; }
+  const obj = {
+    id: aid || ('ad_' + Date.now()),
+    name: name,
+    icon: document.getElementById('ad-icon').value.trim() || '🛡️',
+    limit: Math.max(0, Number(document.getElementById('ad-lim').value) || 0),
+    kcal: Math.max(0, Number(document.getElementById('ad-kcal').value) || 0),
+    altName: document.getElementById('ad-alt').value.trim(),
+    altKcal: Math.max(0, Number(document.getElementById('ad-akcal').value) || 0)
+  };
+  if (aid) {
+    const idx = state.addictions.findIndex(function(x) { return x.id === aid; });
+    if (idx >= 0) state.addictions[idx] = obj;
+  } else state.addictions.push(obj);
+  saveState(); closeModal(); renderHoy(); showToast('Control guardado', '🛡️');
+}
+function deleteAddiction(aid) {
+  state.addictions = state.addictions.filter(function(x) { return x.id !== aid; });
+  saveState(); closeModal(); renderHoy(); showToast('Control eliminado', '🗑️');
+}
+
+// ============================================================
+// 8. PESTAÑA 2: ENTRENO (ESTILO HEVY + 36 EJERCICIOS)
+// ============================================================
+function renderEntreno() {
+  const el = document.getElementById('tab-entreno');
+  el.innerHTML = `
+    <div class="subtabs cols-3">
+      <button class="subtab ${workoutSubtab==='rutinas'?'active':''}" onclick="workoutSubtab='rutinas';renderEntreno()">📋 Mis Rutinas</button>
+      <button class="subtab ${workoutSubtab==='activo'?'active':''}" onclick="workoutSubtab='activo';renderEntreno()">🔥 Activo ${activeWorkout?'(●)':''}</button>
+      <button class="subtab ${workoutSubtab==='biblio'?'active':''}" onclick="workoutSubtab='biblio';renderEntreno()">📚 Biblioteca (36)</button>
+    </div>
+    <div id="entreno-body"></div>
+  `;
+  const body = document.getElementById('entreno-body');
+  if (workoutSubtab === 'rutinas') renderRoutinesView(body);
+  else if (workoutSubtab === 'activo') renderActiveWorkoutView(body);
+  else renderLibraryView(body);
+}
+
+function renderRoutinesView(body) {
+  body.innerHTML = `
+    <div class="row-between" style="margin-bottom:12px;">
+      <div class="sm bold">Tus rutinas en casa</div>
+      <button class="btn btn-sm btn-purple" onclick="openRoutineEditor()">+ Nueva rutina</button>
+    </div>
+    <div class="bento-routines">
+      ${state.routines.map(function(rt) {
+        return `<div class="card" style="margin-bottom:0;">
+          <div class="row-between" style="margin-bottom:6px;">
+            <strong style="font-size:15px;">${esc(rt.name)}</strong>
+            <button class="btn btn-xs btn-ghost" onclick="openRoutineEditor('${rt.id}')">✏️ Editar</button>
+          </div>
+          <div class="xs muted" style="margin-bottom:10px;">${esc(rt.desc || '')}</div>
+          <div class="stack" style="gap:5px;margin-bottom:12px;">
+            ${rt.exercises.map(function(re) {
+              const ex = EXERCISES.find(function(x) { return x.id === re.exId; });
+              return ex ? `<div class="xs" style="color:var(--text);">• ${esc(ex.name)} <span class="muted">(${re.sets}×${re.reps})</span></div>` : '';
+            }).join('')}
+          </div>
+          <button class="btn btn-emerald btn-sm btn-full" onclick="startRoutine('${rt.id}')">▶ Empezar entrenamiento</button>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+function getLastExPerf(exId) {
+  for (let i = state.workoutsHistory.length - 1; i >= 0; i--) {
+    const w = state.workoutsHistory[i];
+    const found = (w.exercises || []).find(function(e) { return e.exId === exId; });
+    if (found && found.sets && found.sets.length) {
+      const s = found.sets.find(function(x) { return x.done; }) || found.sets[0];
+      return (s.kg || 0) + 'kg × ' + (s.reps || 0);
+    }
+  }
+  return '—';
+}
+
+function startRoutine(rid) {
+  const rt = state.routines.find(function(r) { return r.id === rid; });
+  if (!rt) return;
+  activeWorkout = {
+    name: rt.name,
+    startedAt: Date.now(),
+    exercises: rt.exercises.map(function(re) {
+      const prev = getLastExPerf(re.exId);
+      return {
+        exId: re.exId,
+        prev: prev,
+        sets: Array.from({ length: re.sets || 3 }).map(function() { return { kg: 6, reps: re.reps || 10, done: false }; })
+      };
+    })
+  };
+  workoutSubtab = 'activo';
+  clearInterval(workoutTimerInt);
+  workoutTimerInt = setInterval(updateWorkoutClock, 1000);
+  renderEntreno();
+  showToast('Entrenamiento iniciado', '🔥');
+}
+
+function updateWorkoutClock() {
+  const el = document.getElementById('wk-clock');
+  if (!el || !activeWorkout) return;
+  const sec = Math.floor((Date.now() - activeWorkout.startedAt) / 1000);
+  const m = String(Math.floor(sec / 60)).padStart(2, '0');
+  const s = String(sec % 60).padStart(2, '0');
+  el.textContent = m + ':' + s;
+}
+
+function renderActiveWorkoutView(body) {
+  if (!activeWorkout) {
+    body.innerHTML = `<div class="card" style="text-align:center;padding:28px;">
+      <div style="font-size:34px;margin-bottom:8px;">🏋️</div>
+      <div class="bold" style="margin-bottom:6px;">No hay ningún entrenamiento activo</div>
+      <div class="xs muted" style="margin-bottom:14px;">Elige una rutina para empezar a registrar series y descansos.</div>
+      <button class="btn btn-purple" onclick="workoutSubtab='rutinas';renderEntreno()">Ver Mis Rutinas</button>
+    </div>`;
+    return;
+  }
+
+  let vol = 0, doneSets = 0;
+  activeWorkout.exercises.forEach(function(e) {
+    e.sets.forEach(function(s) {
+      if (s.done) { doneSets++; vol += (Number(s.kg) || 0) * (Number(s.reps) || 0); }
+    });
+  });
+
+  body.innerHTML = `<div class="bento-active">
+    <div class="stack">
+      ${activeWorkout.exercises.map(function(ae, ei) {
+        const ex = EXERCISES.find(function(x) { return x.id === ae.exId; }) || { name:'Ejercicio', pose:'floor_db' };
+        return `<div class="card" style="margin-bottom:0;">
+          <div class="row" style="margin-bottom:10px;cursor:pointer;" onclick="openExDetail('${ae.exId}')">
+            <div class="ex-thumb" style="width:58px;height:48px;">${getExSvg(ex.pose)}</div>
+            <div style="flex:1;">
+              <div class="sm bold">${esc(ex.name)}</div>
+              <div class="xs muted">Toca para ver técnica anatómica</div>
+            </div>
+          </div>
+          <div class="set-grid set-head"><div>#</div><div>Anterior</div><div>Kg</div><div>Reps</div><div>✓</div></div>
+          ${ae.sets.map(function(s, si) {
+            return `<div class="set-grid set-row ${s.done?'done':''}">
+              <div class="xs bold" style="text-align:center;">${si+1}</div>
+              <div class="xs muted" style="text-align:center;">${esc(ae.prev)}</div>
+              <input type="number" step="0.5" class="input-num" value="${s.kg}" oninput="activeWorkout.exercises[${ei}].sets[${si}].kg=Number(this.value)||0;updateActiveWorkoutStats()">
+              <input type="number" class="input-num" value="${s.reps}" oninput="activeWorkout.exercises[${ei}].sets[${si}].reps=Number(this.value)||0;updateActiveWorkoutStats()">
+              <button class="set-chk" onclick="toggleActiveSet(${ei},${si})">${s.done?'✓':''}</button>
+            </div>`;
+          }).join('')}
+          <button class="btn btn-xs btn-ghost btn-full" style="margin-top:6px;" onclick="addActiveSet(${ei})">+ Añadir serie</button>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <div class="card sticky-col" style="margin-bottom:0;">
+      <div class="card-title"><span>🔥 ${esc(activeWorkout.name)}</span></div>
+      <div class="grid-2" style="margin-bottom:12px;">
+        <div class="hoy-nut-stat"><div class="xs muted">Tiempo</div><div id="wk-clock" style="font-size:20px;font-weight:900;">00:00</div></div>
+        <div class="hoy-nut-stat"><div class="xs muted">Volumen</div><div id="wk-vol" style="font-size:20px;font-weight:900;color:var(--emerald);">${vol} kg</div></div>
+      </div>
+      <div class="xs muted" style="margin-bottom:12px;">Series completadas: <strong id="wk-sets">${doneSets}</strong></div>
+      <div class="stack" style="gap:8px;">
+        <button class="btn btn-emerald btn-full" onclick="finishWorkout()">✅ Terminar y guardar</button>
+        <button class="btn btn-danger btn-sm btn-full" onclick="cancelWorkout()">Cancelar entreno</button>
+      </div>
+    </div>
+  </div>`;
+  updateWorkoutClock();
+}
+
+function updateActiveWorkoutStats() {
+  if (!activeWorkout) return;
+  let vol = 0, doneSets = 0;
+  activeWorkout.exercises.forEach(function(e) {
+    e.sets.forEach(function(s) {
+      if (s.done) { doneSets++; vol += (Number(s.kg) || 0) * (Number(s.reps) || 0); }
+    });
+  });
+  const vEl = document.getElementById('wk-vol');
+  const sEl = document.getElementById('wk-sets');
+  if (vEl) vEl.textContent = vol + ' kg';
+  if (sEl) sEl.textContent = doneSets;
+}
+
+function toggleActiveSet(ei, si) {
+  const s = activeWorkout.exercises[ei].sets[si];
+  s.done = !s.done;
+  if (s.done) startRest(90);
+  renderEntreno();
+}
+function addActiveSet(ei) {
+  const arr = activeWorkout.exercises[ei].sets;
+  const last = arr[arr.length - 1] || { kg: 6, reps: 10 };
+  arr.push({ kg: last.kg, reps: last.reps, done: false });
+  renderEntreno();
+}
+function finishWorkout() {
+  if (!activeWorkout) return;
+  const mins = Math.max(5, Math.round((Date.now() - activeWorkout.startedAt) / 60000));
+  let vol = 0, doneSets = 0;
+  activeWorkout.exercises.forEach(function(e) {
+    e.sets.forEach(function(s) { if (s.done) { doneSets++; vol += (s.kg||0)*(s.reps||0); } });
+  });
+  const burned = Math.round(mins * 6.5 + doneSets * 4);
+  state.workoutsHistory.push({
+    id: 'w_' + Date.now(), date: selectedDate, name: activeWorkout.name,
+    mins: mins, vol: vol, burned: burned, exercises: activeWorkout.exercises
+  });
+  const day = getDay();
+  day.burnedKcal = (day.burnedKcal || 0) + burned;
+  if (state.habits.some(function(h) { return h.id === 'h_entreno'; })) day.habits.h_entreno = true;
+  activeWorkout = null;
+  clearInterval(workoutTimerInt);
+  stopRest();
+  saveState();
+  workoutSubtab = 'rutinas';
+  renderHeader(); renderEntreno();
+  showToast('¡Entreno guardado! +' + burned + ' kcal quemadas', '🏆');
+}
+function cancelWorkout() {
+  activeWorkout = null; clearInterval(workoutTimerInt); stopRest();
+  workoutSubtab = 'rutinas'; renderEntreno(); showToast('Entreno cancelado', '🗑️');
+}
+
+// Temporizador de descanso flotante
+function startRest(sec) {
+  restSeconds = sec;
+  document.getElementById('rest-bar').classList.add('open');
+  updateRestUI();
+  clearInterval(restInterval);
+  restInterval = setInterval(function() {
+    restSeconds--;
+    updateRestUI();
+    if (restSeconds <= 0) {
+      stopRest();
+      playBeep(880, 0.45);
+      showToast('¡Descanso terminado! A por la siguiente serie', '⏱️');
+    }
+  }, 1000);
+}
+function updateRestUI() {
+  const m = String(Math.floor(Math.max(0, restSeconds) / 60)).padStart(2, '0');
+  const s = String(Math.max(0, restSeconds) % 60).padStart(2, '0');
+  const el = document.getElementById('rest-time');
+  if (el) el.textContent = m + ':' + s;
+}
+function adjRest(d) { restSeconds = Math.max(5, restSeconds + d); updateRestUI(); }
+function setRestPreset(s) { startRest(s); }
+function stopRest() { clearInterval(restInterval); document.getElementById('rest-bar').classList.remove('open'); }
+
+// Biblioteca de 36 ejercicios
+function renderLibraryView(body) {
+  const muscles = ['Todos','Pecho','Espalda','Piernas','Hombros','Bíceps','Tríceps','Core','Cardio'];
+  const equips = ['Todos','Mancuernas','Barra','Peso corporal','Cardio'];
+
+  body.innerHTML = `
+    <div class="stack" style="margin-bottom:12px;">
+      <input type="search" enterkeyhint="search" class="input" placeholder="Buscar entre los 36 ejercicios..." value="${esc(libSearch)}" oninput="libSearch=this.value;updateLibraryList()">
+      <div class="chips">${muscles.map(function(m) {
+        return `<button class="chip ${libMuscle===m?'active':''}" onclick="libMuscle='${m}';renderEntreno()">${m}</button>`;
+      }).join('')}</div>
+      <div class="chips">${equips.map(function(q) {
+        return `<button class="chip emerald ${libEquip===q?'active':''}" onclick="libEquip='${q}';renderEntreno()">${q}</button>`;
+      }).join('')}</div>
+    </div>
+    <div id="lib-list" class="bento-library"></div>
+  `;
+  updateLibraryList();
+}
+
+function updateLibraryList() {
+  const box = document.getElementById('lib-list');
+  if (!box) return;
+  const q = libSearch.trim().toLowerCase();
+  const list = EXERCISES.filter(function(ex) {
+    return (libMuscle === 'Todos' || ex.muscle === libMuscle) &&
+           (libEquip === 'Todos' || ex.equip === libEquip) &&
+           (!q || ex.name.toLowerCase().includes(q) || ex.muscle.toLowerCase().includes(q));
+  });
+  box.innerHTML = list.length ? list.map(function(ex) {
+    return `<div class="ex-card" onclick="openExDetail('${ex.id}')">
+      <div class="ex-thumb">${getExSvg(ex.pose)}</div>
+      <div style="flex:1;min-width:0;">
+        <div class="sm bold" style="margin-bottom:4px;">${esc(ex.name)}</div>
+        <div class="row" style="gap:5px;flex-wrap:wrap;">
+          <span class="badge badge-red">${ex.muscle}</span>
+          <span class="badge">${ex.equip}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('') : `<div class="xs muted" style="padding:12px;text-align:center;">No hay ejercicios que coincidan con "${esc(libSearch)}".</div>`;
+}
+
+function openExDetail(exId) {
+  const ex = EXERCISES.find(function(x) { return x.id === exId; });
+  if (!ex) return;
+  openModal(`
+    <div class="row-between" style="margin-bottom:10px;">
+      <h3 style="margin:0;font-size:16px;">${esc(ex.name)}</h3>
+      <button class="btn btn-sm btn-ghost" onclick="closeModal()">✕</button>
+    </div>
+    <div style="background:radial-gradient(circle at 50% 45%,#232a42,#0b0e17);border:1px solid var(--border);border-radius:16px;padding:12px;margin-bottom:12px;">
+      <div class="ex-detail-stage">${getExSvg(ex.pose)}</div>
+      <div class="row" style="justify-content:center;gap:14px;font-size:11px;color:var(--muted);margin-top:8px;">
+        <span><span style="display:inline-block;width:8px;height:8px;border-radius:99px;background:#f43f5e;margin-right:4px;"></span>Músculo principal: ${ex.muscle}</span>
+        <span><span style="display:inline-block;width:8px;height:8px;border-radius:99px;background:#10b981;margin-right:4px;"></span>Dirección del movimiento</span>
+      </div>
+    </div>
+    <div class="stack" style="margin-bottom:14px;">
+      <div class="hoy-nut-stat"><div class="xs bold" style="color:var(--emerald);margin-bottom:3px;">✅ Técnica paso a paso</div><div class="xs">${esc(ex.tip)}</div></div>
+      <div class="hoy-nut-stat"><div class="xs bold" style="color:var(--red);margin-bottom:3px;">⚠️ Error común a evitar</div><div class="xs">${esc(ex.err)}</div></div>
+    </div>
+    <div class="row" style="gap:8px;">
+      <select id="add-ex-rt" class="select" style="flex:1;">
+        ${state.routines.map(function(r) { return `<option value="${r.id}">${esc(r.name)}</option>`; }).join('')}
+      </select>
+      <button class="btn btn-purple btn-sm" onclick="addExToRoutine('${ex.id}')">+ Añadir a rutina</button>
+    </div>
+  `);
+}
+
+function addExToRoutine(exId) {
+  const rid = document.getElementById('add-ex-rt').value;
+  const rt = state.routines.find(function(r) { return r.id === rid; });
+  if (!rt) return;
+  rt.exercises.push({ exId: exId, sets: 3, reps: 10 });
+  saveState(); closeModal(); showToast('Añadido a ' + rt.name, '💪');
+}
+
+function openRoutineEditor(rid) {
+  const rt = rid ? state.routines.find(function(r) { return r.id === rid; }) : { id:'', name:'', desc:'', exercises:[] };
+  const selectedIds = rt.exercises.map(function(e) { return e.exId; });
+  openModal(`
+    <div class="row-between" style="margin-bottom:10px;">
+      <h3 style="margin:0;">${rid ? '✏️ Editar rutina' : '+ Nueva rutina'}</h3>
+      <button class="btn btn-sm btn-ghost" onclick="closeModal()">✕</button>
+    </div>
+    <div class="stack">
+      <input id="rt-name" class="input" placeholder="Nombre de la rutina" value="${esc(rt.name)}">
+      <input id="rt-desc" class="input" placeholder="Descripción corta" value="${esc(rt.desc||'')}">
+      <div class="xs muted">Selecciona los ejercicios (3×10 por defecto):</div>
+      <div style="max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">
+        ${EXERCISES.map(function(ex) {
+          const chk = selectedIds.includes(ex.id);
+          return `<label class="meal-row" style="margin:0;cursor:pointer;">
+            <span class="xs bold">${esc(ex.name)} <span class="muted">(${ex.muscle})</span></span>
+            <input type="checkbox" class="rt-ex-chk" value="${ex.id}" ${chk?'checked':''}>
+          </label>`;
+        }).join('')}
+      </div>
+      <button class="btn btn-purple btn-full" onclick="saveRoutine('${rid||''}')">Guardar rutina</button>
+      ${rid ? `<button class="btn btn-danger btn-sm btn-full" onclick="deleteRoutine('${rid}')">🗑️ Eliminar rutina</button>` : ''}
+    </div>
+  `);
+}
+function saveRoutine(rid) {
+  const name = document.getElementById('rt-name').value.trim();
+  if (!name) { showToast('Escribe un nombre', '⚠️'); return; }
+  const desc = document.getElementById('rt-desc').value.trim();
+  const exIds = Array.from(document.querySelectorAll('.rt-ex-chk:checked')).map(function(c) { return { exId: c.value, sets: 3, reps: 10 }; });
+  if (!exIds.length) { showToast('Elige al menos 1 ejercicio', '⚠️'); return; }
+  if (rid) {
+    const rt = state.routines.find(function(r) { return r.id === rid; });
+    if (rt) { rt.name = name; rt.desc = desc; rt.exercises = exIds; }
+  } else {
+    state.routines.push({ id: 'rt_' + Date.now(), name: name, desc: desc, exercises: exIds });
+  }
+  saveState(); closeModal(); renderEntreno(); showToast('Rutina guardada', '✅');
+}
+function deleteRoutine(rid) {
+  state.routines = state.routines.filter(function(r) { return r.id !== rid; });
+  saveState(); closeModal(); renderEntreno(); showToast('Rutina eliminada', '🗑️');
+}
+
+// ============================================================
+// 9. PESTAÑA 3: COMIDAS (ESTILO YAZIO PRO + OPEN FOOD FACTS)
+// ============================================================
+function renderComidas() {
+  const day = getDay();
+  const nut = getDayNutrition(day);
+  const budget = Math.max(1, state.goals.kcal + (day.burnedKcal || 0));
+  const rem = state.goals.kcal - nut.kcal + (day.burnedKcal || 0);
+  const r = 54, c = 2 * Math.PI * r;
+  const off = c * (1 - Math.min(1, nut.kcal / budget));
+
+  // Ayuno
+  let fastTxt = 'Inactivo';
+  if (state.fasting.active && state.fasting.startTime) {
+    const hrs = ((Date.now() - state.fasting.startTime) / 3600000).toFixed(1);
+    fastTxt = hrs + 'h / ' + state.fasting.targetHours + 'h';
+  }
+
+  document.getElementById('tab-comidas').innerHTML = `<div class="bento-comidas">
+    <div class="stack sticky-col">
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-title">
+          <span>🔥 Diario Nutricional</span>
+          <button class="btn btn-xs btn-ghost" onclick="openGoalsModal()">⚙️ Objetivos</button>
+        </div>
+        <div class="yazio-hero">
+          <div class="yazio-side"><div class="val">${nut.kcal}</div><div class="lbl">Consumidas</div></div>
+          <div style="position:relative;width:128px;height:128px;display:flex;align-items:center;justify-content:center;">
+            <svg width="128" height="128" viewBox="0 0 128 128" style="transform:rotate(-90deg);filter:drop-shadow(0 0 12px ${rem>=0?'rgba(16,185,129,0.3)':'rgba(239,68,68,0.35)'});">
+              <circle cx="64" cy="64" r="${r}" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="11"/>
+              <circle cx="64" cy="64" r="${r}" fill="none" stroke="${rem>=0?'var(--emerald)':'var(--red)'}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}"/>
+            </svg>
+            <div style="position:absolute;text-align:center;">
+              <div style="font-size:22px;font-weight:900;color:${rem>=0?'#fff':'var(--red)'};">${rem}</div>
+              <div style="font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;">Restantes</div>
+            </div>
+          </div>
+          <div class="yazio-side"><div class="val" style="color:var(--amber);">${day.burnedKcal||0}</div><div class="lbl">Quemadas</div></div>
+        </div>
+        <div class="stack" style="gap:9px;">
+          ${[
+            { lb:'Proteínas', v:nut.p, g:state.goals.protein, col:'var(--emerald)' },
+            { lb:'Carbohidratos', v:nut.c, g:state.goals.carbs, col:'var(--cyan)' },
+            { lb:'Grasas', v:nut.f, g:state.goals.fat, col:'var(--amber)' }
+          ].map(function(m) {
+            const pct = Math.min(100, Math.round((m.v / Math.max(1, m.g)) * 100));
+            return `<div>
+              <div class="row-between xs"><span>${m.lb}</span><strong>${m.v} / ${m.g} g</strong></div>
+              <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${m.col};"></div></div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <!-- Ayuno intermitente colapsable -->
+      <div class="card" style="margin-bottom:0;">
+        <div class="row-between" style="cursor:pointer;" onclick="state.fasting.open=!state.fasting.open;saveState();renderComidas()">
+          <span class="xs bold" style="text-transform:uppercase;color:var(--muted);">⏳ Ayuno intermitente (opcional)</span>
+          <span class="badge ${state.fasting.active?'badge-emerald':''}">${fastTxt}</span>
+        </div>
+        ${state.fasting.open ? `<div class="stack" style="margin-top:10px;">
+          <div class="grid-3">
+            ${[14,16,18].map(function(h) {
+              return `<button class="btn btn-xs ${state.fasting.targetHours===h?'btn-purple':'btn-ghost'}" onclick="state.fasting.targetHours=${h};saveState();renderComidas()">${h}:${24-h}</button>`;
+            }).join('')}
+          </div>
+          <button class="btn btn-sm ${state.fasting.active?'btn-danger':'btn-emerald'} btn-full" onclick="toggleFasting()">
+            ${state.fasting.active ? '⏹ Terminar ayuno' : '▶ Iniciar ayuno ahora'}
+          </button>
+        </div>` : ''}
+      </div>
+    </div>
+
+    <!-- 4 bloques de comida (2x2 en Tablet/PC) -->
+    <div class="meals-grid">
+      ${MEAL_SLOTS.map(function(slot) {
+        const items = day.meals[slot.id] || [];
+        const sumK = items.reduce(function(a, b) { return a + Number(b.kcal || 0); }, 0);
+        return `<div class="card" style="margin-bottom:0;">
+          <div class="row-between" style="margin-bottom:8px;">
+            <div>
+              <div class="sm bold">${slot.icon} ${slot.label}</div>
+              <div class="xs muted">${Math.round(sumK)} kcal</div>
+            </div>
+            <button class="btn-circle" onclick="openFoodModal('${slot.id}')" title="Añadir alimento">+</button>
+          </div>
+          ${items.length ? items.map(function(it) {
+            return `<div class="meal-row">
+              <div style="min-width:0;">
+                <div class="xs bold" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(it.name)}</div>
+                <div style="font-size:11px;color:var(--muted);">${it.grams ? formatQty(it.grams, it.unit) + ' · ' : ''}${Math.round(it.kcal)} kcal · P:${Math.round(it.p)}g</div>
+              </div>
+              <button class="btn btn-xs btn-ghost" onclick="delMealItem('${slot.id}','${it.id}')">✕</button>
+            </div>`;
+          }).join('') : `<div class="xs muted" style="padding:8px 0;">Sin alimentos registrados</div>`}
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+function toggleFasting() {
+  if (state.fasting.active) {
+    state.fasting.active = false;
+    state.fasting.startTime = null;
+    showToast('Ayuno finalizado', '⏳');
+  } else {
+    state.fasting.active = true;
+    state.fasting.startTime = Date.now();
+    showToast('Ayuno iniciado', '⏳');
+  }
+  saveState();
+  renderComidas();
+}
+
+function openGoalsModal() {
+  openModal(`
+    <div class="row-between" style="margin-bottom:12px;">
+      <h3 style="margin:0;">⚙️ Objetivos diarios</h3>
+      <button class="btn btn-sm btn-ghost" onclick="closeModal()">✕</button>
+    </div>
+    <div class="stack">
+      <div><label class="xs muted">Calorías objetivo (kcal)</label><input id="g-kcal" type="number" min="800" class="input" value="${state.goals.kcal}"></div>
+      <div class="grid-3">
+        <div><label class="xs muted">Prot (g)</label><input id="g-p" type="number" min="10" class="input" value="${state.goals.protein}"></div>
+        <div><label class="xs muted">Carbos (g)</label><input id="g-c" type="number" min="10" class="input" value="${state.goals.carbs}"></div>
+        <div><label class="xs muted">Grasas (g)</label><input id="g-f" type="number" min="10" class="input" value="${state.goals.fat}"></div>
+      </div>
+      <button class="btn btn-emerald btn-full" onclick="saveGoals()">Guardar objetivos</button>
+    </div>
+  `);
+}
+
+function saveGoals() {
+  state.goals.kcal = Math.max(800, Number(document.getElementById('g-kcal').value) || 2000);
+  state.goals.protein = Math.max(10, Number(document.getElementById('g-p').value) || 150);
+  state.goals.carbs = Math.max(10, Number(document.getElementById('g-c').value) || 190);
+  state.goals.fat = Math.max(10, Number(document.getElementById('g-f').value) || 65);
+  saveState();
+  closeModal();
+  renderHeader();
+  renderComidas();
+  showToast('Objetivos actualizados', '🎯');
+}
+
+function delMealItem(slotId, itemId) {
+  const day = getDay();
+  day.meals[slotId] = (day.meals[slotId] || []).filter(function(it) { return it.id !== itemId; });
+  saveState();
+  renderHeader();
+  renderComidas();
+  showToast('Alimento eliminado', '🗑️');
+}
+
+function openFoodModal(slotId) {
+  foodModalSlot = slotId || 'almuerzo';
+  const slotObj = MEAL_SLOTS.find(function(s) { return s.id === foodModalSlot; }) || MEAL_SLOTS[1];
+  openModal(`
+    <div class="row-between" style="margin-bottom:10px;">
+      <h3 style="margin:0;font-size:16px;">${slotObj.icon} Añadir a ${slotObj.label}</h3>
+      <button class="btn btn-sm btn-ghost" onclick="closeModal()">✕</button>
+    </div>
+    <div class="subtabs cols-5" style="margin-bottom:10px;">
+      <button class="subtab ${foodModalTab==='local'?'active':''}" onclick="switchFoodModalTab('local')">📦 Local</button>
+      <button class="subtab ${foodModalTab==='online'?'active':''}" onclick="switchFoodModalTab('online')">🌐 Online</button>
+      <button class="subtab ${foodModalTab==='platos'?'active':''}" onclick="switchFoodModalTab('platos')">🍲 Platos</button>
+      <button class="subtab ${foodModalTab==='mixer'?'active':''}" onclick="switchFoodModalTab('mixer')">🍟 Mix</button>
+      <button class="subtab ${foodModalTab==='rapido'?'active':''}" onclick="switchFoodModalTab('rapido')">⚡ Rápido</button>
+    </div>
+    <div id="food-modal-body"></div>
+  `);
+  renderFoodModalBody();
+}
+
+function switchFoodModalTab(tab) {
+  foodModalTab = tab;
+  openFoodModal(foodModalSlot);
+}
+
+function renderFoodModalBody() {
+  const body = document.getElementById('food-modal-body');
+  if (!body) return;
+  if (foodModalTab === 'local') renderFoodLocalTab(body);
+  else if (foodModalTab === 'online') renderFoodOnlineTab(body);
+  else if (foodModalTab === 'platos') renderFoodPlatosTab(body);
+  else if (foodModalTab === 'mixer') renderFoodMixerTab(body);
+  else renderFoodRapidoTab(body);
+}
+
+function unitToBase100(amount, unit) {
+  const n = Math.max(0, Number(amount) || 0);
+  if (unit === 'l') return (n * 1000) / 100;
+  return n / 100;
+}
+
+function formatQty(amount, unit) {
+  const u = unit || 'g';
+  const n = Math.round((Number(amount) || 0) * 100) / 100;
+  return n + ' ' + u;
+}
+
+function onFoodUnitChange(inputId, selEl) {
+  const inp = document.getElementById(inputId);
+  if (!inp || !selEl) return;
+  const prev = selEl.dataset.prev || 'g';
+  const next = selEl.value;
+  const val = Number(inp.value);
+  if (!isNaN(val) && val > 0) {
+    if (prev !== 'l' && next === 'l') {
+      inp.value = Math.round(val) / 1000;
+    } else if (prev === 'l' && next !== 'l') {
+      inp.value = Math.round(val * 1000);
+    }
+  }
+  selEl.dataset.prev = next;
+}
+
+function addFoodEntry(name, grams, kcal, p, c, f, unit) {
+  getDay().meals[foodModalSlot].push({
+    id: 'm_' + Date.now() + Math.random().toString(36).slice(2,5),
+    name: name, grams: grams, unit: unit || 'g', kcal: Math.round(kcal), p: Math.round(p), c: Math.round(c), f: Math.round(f)
+  });
+  saveState(); renderHeader(); renderComidas();
+  showToast('Añadido: ' + name, '🍽️');
+}
+
+// 1) Base Local
+function renderFoodLocalTab(body) {
+  body.innerHTML = `
+    <input type="search" enterkeyhint="search" class="input" placeholder="Buscar alimento o bebida (pollo, café con leche, té...)" value="${esc(localSearch)}" oninput="localSearch=this.value;updateFoodLocalList()" style="margin-bottom:10px;">
+    <div id="local-food-list" style="max-height:360px;overflow-y:auto;" class="stack"></div>
+  `;
+  updateFoodLocalList();
+}
+function updateFoodLocalList() {
+  const listEl = document.getElementById('local-food-list');
+  if (!listEl) return;
+  const q = localSearch.trim().toLowerCase();
+  const foods = getAllFoods().filter(function(f) {
+    return !q || f.name.toLowerCase().includes(q) || f.cat.toLowerCase().includes(q);
+  });
+  listEl.innerHTML = foods.length ? foods.slice(0, 45).map(function(f) {
+    const defUnit = f.unit === 'ml' ? 'ml' : 'g';
+    const defQty = defUnit === 'ml' ? (f.id === 'f56' ? 10 : 200) : 100;
+    return `<div class="meal-row" style="margin:0;flex-wrap:wrap;">
+      <div style="flex:1;min-width:130px;">
+        <div class="xs bold">${esc(f.name)}</div>
+        <div style="font-size:11px;color:var(--muted);">100${defUnit}: ${f.kcal} kcal · P:${f.p}g C:${f.c}g G:${f.f}g</div>
+      </div>
+      <div class="row" style="gap:4px;">
+        <input type="number" step="any" id="gr_${f.id}" value="${defQty}" class="input-num" style="width:54px;">
+        <select id="un_${f.id}" class="select-unit" data-prev="${defUnit}" onchange="onFoodUnitChange('gr_${f.id}',this)">
+          <option value="g" ${defUnit==='g'?'selected':''}>g</option>
+          <option value="ml" ${defUnit==='ml'?'selected':''}>ml</option>
+          <option value="l" ${defUnit==='l'?'selected':''}>l</option>
+        </select>
+        <button class="btn btn-xs btn-emerald" onclick="addLocalFood('${f.id}')">+</button>
+      </div>
+    </div>`;
+  }).join('') : `<div class="xs muted" style="text-align:center;padding:14px;">Sin coincidencias en local. Prueba en 🌐 Online o ⚡ Rápido.</div>`;
+}
+function addLocalFood(fid) {
+  const f = getAllFoods().find(function(x) { return x.id === fid; });
+  if (!f) return;
+  const uEl = document.getElementById('un_' + fid);
+  const unit = uEl ? uEl.value : (f.unit === 'ml' ? 'ml' : 'g');
+  const rawVal = Number(document.getElementById('gr_' + fid).value);
+  const qty = (rawVal > 0) ? rawVal : (unit === 'l' ? 0.5 : (unit === 'ml' ? 200 : 100));
+  const k = unitToBase100(qty, unit);
+  addFoodEntry(f.name, qty, f.kcal * k, f.p * k, f.c * k, f.f * k, unit);
+}
+
+// 2) Online (Open Food Facts España - Search-a-licious + API v2)
+function renderFoodOnlineTab(body) {
+  body.innerHTML = `
+    <form class="row" style="margin-bottom:10px;" onsubmit="event.preventDefault();searchOFF()">
+      <input id="off-q" type="search" enterkeyhint="search" class="input" placeholder="Nombre o código de barras (ej: lentejas hacendado)" value="${esc(onlineSearch)}" oninput="onlineSearch=this.value">
+      <button type="submit" class="btn btn-purple btn-sm">Buscar</button>
+    </form>
+    <div id="off-results-box"></div>
+  `;
+  updateFoodOnlineResults();
+}
+
+function updateFoodOnlineResults() {
+  const box = document.getElementById('off-results-box');
+  if (!box) return;
+  box.innerHTML = `
+    ${onlineLoading ? `<div style="text-align:center;padding:24px;"><span class="spinner"></span><div class="xs muted" style="margin-top:6px;">Buscando en Open Food Facts...</div></div>` : ''}
+    ${onlineError ? `<div class="xs" style="color:var(--amber);padding:10px;background:var(--amber-soft);border-radius:10px;margin-bottom:8px;">${esc(onlineError)}</div>` : ''}
+    ${!onlineLoading && !onlineResults.length && !onlineError ? `<div class="xs muted" style="text-align:center;padding:14px;">Escribe un producto (ej: <em>yogur hacendado</em>, <em>leche entera</em>) o un código de barras y pulsa <strong>Buscar</strong>.</div>` : ''}
+    <div style="max-height:330px;overflow-y:auto;" class="stack">
+      ${onlineResults.map(function(p, idx) {
+        const defUnit = p.unit === 'ml' ? 'ml' : 'g';
+        const defQty = defUnit === 'ml' ? 200 : 100;
+        return `<div class="meal-row" style="margin:0;flex-direction:column;align-items:stretch;">
+          <div class="row-between">
+            <div style="min-width:0;">
+              <div class="xs bold">${esc(p.name)}</div>
+              <div style="font-size:11px;color:var(--muted);">100${defUnit}: ${p.kcal} kcal · P:${p.p}g C:${p.c}g G:${p.f}g</div>
+            </div>
+            <button class="btn btn-xs btn-ghost" onclick="saveOFFToLocal(${idx})" title="Guardar en Base Local">⭐ Local</button>
+          </div>
+          <div class="row" style="margin-top:6px;gap:6px;">
+            <input type="number" step="any" id="off_g_${idx}" value="${defQty}" class="input-num" style="width:68px;">
+            <select id="off_u_${idx}" class="select-unit" data-prev="${defUnit}" onchange="onFoodUnitChange('off_g_${idx}',this)">
+              <option value="g" ${defUnit==='g'?'selected':''}>g</option>
+              <option value="ml" ${defUnit==='ml'?'selected':''}>ml</option>
+              <option value="l" ${defUnit==='l'?'selected':''}>l</option>
+            </select>
+            <button class="btn btn-xs btn-emerald" style="margin-left:auto;" onclick="addOFFItem(${idx})">+ Añadir</button>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+function parseOFFProduct(pr) {
+  const n = pr.nutriments || {};
+  let kcal = Number(n['energy-kcal_100g'] != null ? n['energy-kcal_100g'] : (n['energy-kcal'] != null ? n['energy-kcal'] : n['energy-kcal_value']));
+  if (!kcal || isNaN(kcal)) {
+    const kj = Number(n['energy-kj_100g'] != null ? n['energy-kj_100g'] : (n['energy_100g'] != null ? n['energy_100g'] : n.energy));
+    kcal = (kj && !isNaN(kj)) ? (kj / 4.184) : 0;
+  }
+  const rawName = pr.product_name_es || pr.product_name || pr.generic_name_es || pr.generic_name || '';
+  const brandStr = Array.isArray(pr.brands) ? String(pr.brands[0] || '').trim() : String(pr.brands || '').split(',')[0].trim();
+  const name = (String(rawName).trim() || 'Producto') + (brandStr ? ' (' + brandStr + ')' : '');
+  const qtyStr = String(pr.quantity || '').toLowerCase();
+  const perStr = String(pr.nutrition_data_per || '').toLowerCase();
+  const isLiq = perStr.includes('ml') || /\b\d+([.,]\d+)?\s*(ml|cl|l)\b/.test(qtyStr);
+  return {
+    code: String(pr.code || ''),
+    name: name,
+    unit: isLiq ? 'ml' : 'g',
+    kcal: Math.round(kcal || 0),
+    p: Math.round(Number(n.proteins_100g != null ? n.proteins_100g : (n.proteins || 0)) * 10) / 10,
+    c: Math.round(Number(n.carbohydrates_100g != null ? n.carbohydrates_100g : (n.carbohydrates || 0)) * 10) / 10,
+    f: Math.round(Number(n.fat_100g != null ? n.fat_100g : (n.fat || 0)) * 10) / 10
+  };
+}
+
+async function fetchJsonTimeout(url, ms) {
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const tid = ctrl ? setTimeout(function() { ctrl.abort(); }, ms || 10000) : null;
+  try {
+    const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  } finally {
+    if (tid) clearTimeout(tid);
+  }
+}
+
+async function searchOFF() {
+  const inp = document.getElementById('off-q');
+  const q = ((inp ? inp.value : onlineSearch) || '').trim();
+  if (!q) return;
+  if (inp) inp.blur();
+  onlineSearch = q; onlineLoading = true; onlineError = ''; onlineResults = [];
+  updateFoodOnlineResults();
+
+  try {
+    const isBarcode = /^\d{8,14}$/.test(q);
+    let rawList = [];
+
+    if (isBarcode) {
+      const data = await fetchJsonTimeout(
+        'https://world.openfoodfacts.org/api/v2/product/' + encodeURIComponent(q) + '.json?fields=code,product_name,product_name_es,brands,quantity,nutrition_data_per,nutriments',
+        10000
+      );
+      if (data && data.status === 1 && data.product) rawList = [data.product];
+    } else {
+      // 1) Motor nuevo Search-a-licious (rápido, Elasticsearch)
+      let hits = [];
+      try {
+        const s1 = await fetchJsonTimeout(
+          'https://search.openfoodfacts.org/search?q=' + encodeURIComponent(q) + '&langs=es&page_size=15&fields=code,product_name,brands,quantity,nutriments',
+          9000
+        );
+        hits = (s1 && Array.isArray(s1.hits)) ? s1.hits : [];
+        if (!hits.length) {
+          const s2 = await fetchJsonTimeout(
+            'https://search.openfoodfacts.org/search?q=' + encodeURIComponent(q) + '&page_size=15&fields=code,product_name,brands,quantity,nutriments',
+            9000
+          );
+          hits = (s2 && Array.isArray(s2.hits)) ? s2.hits : [];
+        }
+      } catch (e1) {
+        // 2) Fallback clásico con fields ligeros si search-a-licious no respondiera
+        const fb = await fetchJsonTimeout(
+          'https://world.openfoodfacts.org/cgi/search.pl?search_terms=' + encodeURIComponent(q) + '&search_simple=1&action=process&json=1&page_size=12&fields=code,product_name,product_name_es,brands,quantity,nutrition_data_per,nutriments',
+          10000
+        );
+        rawList = (fb && Array.isArray(fb.products)) ? fb.products : [];
+      }
+
+      if (hits.length) {
+        const parsedHits = hits.map(parseOFFProduct);
+        const withMacros = parsedHits.filter(function(x) { return x.kcal > 0 || x.p > 0 || x.c > 0 || x.f > 0; });
+        if (withMacros.length) {
+          rawList = hits;
+        } else {
+          // Si los hits vienen sin bloque nutriments, 1 sola consulta bulk a API v2 por códigos
+          const codes = parsedHits.map(function(x) { return x.code; }).filter(Boolean).slice(0, 12);
+          if (codes.length) {
+            const bulk = await fetchJsonTimeout(
+              'https://world.openfoodfacts.org/api/v2/search?code=' + encodeURIComponent(codes.join(',')) + '&fields=code,product_name,product_name_es,brands,quantity,nutrition_data_per,nutriments&page_size=15',
+              10000
+            );
+            rawList = (bulk && Array.isArray(bulk.products) && bulk.products.length) ? bulk.products : hits;
+          } else {
+            rawList = hits;
+          }
+        }
+      }
+    }
+
+    const parsedAll = rawList.map(parseOFFProduct);
+    const filtered = parsedAll.filter(function(x) { return x.kcal > 0 || x.p > 0 || x.c > 0 || x.f > 0; });
+    onlineResults = filtered.length ? filtered : parsedAll;
+    if (!onlineResults.length) onlineError = 'No se encontraron productos para "' + q + '". Prueba con menos palabras o con el código de barras.';
+  } catch (err) {
+    onlineError = !navigator.onLine
+      ? 'Estás sin conexión a internet. Usa la pestaña 📦 Local o ⚡ Rápido.'
+      : 'Open Food Facts tardó demasiado o no respondió (' + (err && err.message ? err.message : 'error') + '). Inténtalo de nuevo o usa 📦 Local.';
+  }
+  onlineLoading = false;
+  if (foodModalTab === 'online') updateFoodOnlineResults();
+}
+function addOFFItem(idx) {
+  const p = onlineResults[idx]; if (!p) return;
+  const uEl = document.getElementById('off_u_' + idx);
+  const unit = uEl ? uEl.value : (p.unit === 'ml' ? 'ml' : 'g');
+  const rawVal = Number(document.getElementById('off_g_' + idx).value);
+  const qty = (rawVal > 0) ? rawVal : (unit === 'l' ? 0.5 : (unit === 'ml' ? 200 : 100));
+  const k = unitToBase100(qty, unit);
+  addFoodEntry(p.name, qty, p.kcal * k, p.p * k, p.c * k, p.f * k, unit);
+}
+function saveOFFToLocal(idx) {
+  const p = onlineResults[idx]; if (!p) return;
+  state.customFoods.unshift({ id: 'cf_' + Date.now(), name: p.name, cat: p.unit === 'ml' ? 'Bebida' : 'Guardado', unit: p.unit || 'g', kcal: p.kcal, p: p.p, c: p.c, f: p.f });
+  saveState(); showToast('Guardado en Base Local', '⭐');
+}
+
+// 3) Mis Platos + Creador por ingredientes
+function renderFoodPlatosTab(body) {
+  const allF = getAllFoods();
+  const firstUnit = (allF[0] && allF[0].unit === 'ml') ? 'ml' : 'g';
+  body.innerHTML = `
+    <div class="stack" style="margin-bottom:14px;">
+      ${state.recipes.map(function(rec) {
+        return `<div class="hoy-nut-stat">
+          <div class="row-between" style="margin-bottom:4px;">
+            <strong class="sm">${esc(rec.name)}</strong>
+            <span class="badge badge-emerald">${rec.kcal} kcal · P:${rec.p}g</span>
+          </div>
+          ${rec.note ? `<div style="font-size:11px;color:var(--muted);margin-bottom:8px;">${esc(rec.note)}</div>` : ''}
+          <div class="grid-4">
+            ${[0.5, 1, 1.5, 2].map(function(r) {
+              return `<button class="btn btn-xs btn-ghost" onclick="addRecipePortion('${rec.id}',${r})">+ ${r} rac.</button>`;
+            }).join('')}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <div style="border-top:1px solid var(--border);padding-top:12px;">
+      <div class="xs bold" style="margin-bottom:8px;color:#c4b5fd;">👨‍🍳 Creador de Platos y Bebidas por Ingredientes</div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <input id="cd-name" class="input" placeholder="Nombre del plato o bebida" value="${esc(dishDraft.name)}" oninput="dishDraft.name=this.value">
+        <input id="cd-srv" type="number" min="1" class="input" placeholder="Raciones" value="${dishDraft.servings}" oninput="dishDraft.servings=Math.max(1,Number(this.value)||1);updateDishDraftSummary()">
+      </div>
+      <div class="row" style="margin-bottom:8px;gap:5px;">
+        <select id="cd-food" class="select" style="flex:1;" onchange="onDishFoodChange()">
+          ${allF.map(function(f) { return `<option value="${f.id}">${esc(f.name)}</option>`; }).join('')}
+        </select>
+        <input id="cd-gr" type="number" step="any" value="${firstUnit==='ml'?200:100}" class="input-num" style="width:58px;">
+        <select id="cd-un" class="select-unit" data-prev="${firstUnit}" onchange="onFoodUnitChange('cd-gr',this)">
+          <option value="g" ${firstUnit==='g'?'selected':''}>g</option>
+          <option value="ml" ${firstUnit==='ml'?'selected':''}>ml</option>
+          <option value="l" ${firstUnit==='l'?'selected':''}>l</option>
+        </select>
+        <button class="btn btn-xs btn-purple" onclick="addDishIng()">+ Ing.</button>
+      </div>
+      <div id="cd-items-box"></div>
+      <button class="btn btn-emerald btn-sm btn-full" onclick="saveNewDish()">💾 Guardar en Mis Platos</button>
+    </div>
+  `;
+  updateDishDraftSummary();
+}
+function onDishFoodChange() {
+  const sel = document.getElementById('cd-food');
+  const un = document.getElementById('cd-un');
+  const gr = document.getElementById('cd-gr');
+  if (!sel || !un || !gr) return;
+  const f = getAllFoods().find(function(x) { return x.id === sel.value; });
+  const target = (f && f.unit === 'ml') ? 'ml' : 'g';
+  un.value = target;
+  un.dataset.prev = target;
+  gr.value = target === 'ml' ? 200 : 100;
+}
+function updateDishDraftSummary() {
+  const box = document.getElementById('cd-items-box');
+  if (!box) return;
+  if (!dishDraft.items.length) { box.innerHTML = ''; return; }
+  let dK = 0, dP = 0, dC = 0, dF = 0;
+  dishDraft.items.forEach(function(it) { dK += it.kcal; dP += it.p; dC += it.c; dF += it.f; });
+  const srv = Math.max(1, Number(dishDraft.servings) || 1);
+  box.innerHTML = `<div class="stack" style="gap:4px;margin-bottom:8px;">
+    ${dishDraft.items.map(function(it, i) {
+      return `<div class="row-between xs"><span>${esc(it.name)} (${formatQty(it.grams, it.unit)})</span><button class="btn btn-xs btn-ghost" onclick="dishDraft.items.splice(${i},1);updateDishDraftSummary()">✕</button></div>`;
+    }).join('')}
+    <div class="xs bold" style="color:var(--emerald);padding-top:4px;">Por ración: ${Math.round(dK/srv)} kcal · P:${Math.round(dP/srv)}g · C:${Math.round(dC/srv)}g · G:${Math.round(dF/srv)}g</div>
+  </div>`;
+}
+function addRecipePortion(rid, mult) {
+  const r = state.recipes.find(function(x) { return x.id === rid; });
+  if (!r) return;
+  addFoodEntry(r.name + ' (' + mult + ' rac.)', 0, r.kcal * mult, r.p * mult, r.c * mult, r.f * mult);
+}
+function addDishIng() {
+  const fid = document.getElementById('cd-food').value;
+  const f = getAllFoods().find(function(x) { return x.id === fid; });
+  if (!f) return;
+  const uEl = document.getElementById('cd-un');
+  const unit = uEl ? uEl.value : (f.unit === 'ml' ? 'ml' : 'g');
+  const rawVal = Number(document.getElementById('cd-gr').value);
+  const qty = (rawVal > 0) ? rawVal : (unit === 'l' ? 0.5 : (unit === 'ml' ? 200 : 100));
+  const k = unitToBase100(qty, unit);
+  dishDraft.items.push({ name: f.name, grams: qty, unit: unit, kcal: f.kcal * k, p: f.p * k, c: f.c * k, f: f.f * k });
+  updateDishDraftSummary();
+}
+function saveNewDish() {
+  if (!dishDraft.name.trim() || !dishDraft.items.length) { showToast('Pon nombre y al menos 1 ingrediente', '⚠️'); return; }
+  let k = 0, p = 0, c = 0, f = 0;
+  dishDraft.items.forEach(function(it) { k += it.kcal; p += it.p; c += it.c; f += it.f; });
+  const srv = Math.max(1, Number(dishDraft.servings) || 1);
+  state.recipes.unshift({
+    id: 'rec_' + Date.now(), name: dishDraft.name.trim(),
+    kcal: Math.round(k / srv), p: Math.round(p / srv), c: Math.round(c / srv), f: Math.round(f / srv),
+    note: dishDraft.items.map(function(i) { return formatQty(i.grams, i.unit) + ' ' + i.name; }).join(' + ')
+  });
+  dishDraft = { name: '', servings: 1, items: [] };
+  saveState(); renderFoodPlatosTab(document.getElementById('food-modal-body'));
+  showToast('Plato guardado en Mis Platos', '🍲');
+}
+
+// 4) Mezclador Airfryer / Horno / Plancha
+function renderFoodMixerTab(body) {
+  const prots = LOCAL_FOODS.filter(function(f) { return f.cat === 'Proteína'; });
+  const vegs = LOCAL_FOODS.filter(function(f) { return ['f24','f25','f26','f27','f28','f29','f30','f31'].includes(f.id); });
+  const carbs = [{ id:'none', name:'Sin carbohidrato', kcal:0, p:0, c:0, f:0 }].concat(LOCAL_FOODS.filter(function(f) { return ['f35','f36','f37','f38','f39','f40'].includes(f.id); }));
+
+  body.innerHTML = `<div class="stack">
+    <div class="grid-3">
+      ${[['airfryer','🍟 Airfryer'],['horno','🔥 Horno'],['plancha','🍳 Plancha']].map(function(m) {
+        return `<button class="btn btn-xs ${mixer.method===m[0]?'btn-purple':'btn-ghost'}" onclick="mixer.method='${m[0]}';renderFoodMixerTab(document.getElementById('food-modal-body'))">${m[1]}</button>`;
+      }).join('')}
+    </div>
+    <div class="row">
+      <select class="select" style="flex:1;" onchange="mixer.protein=this.value;updateMixerSummary()">
+        ${prots.map(function(f) { return `<option value="${f.id}" ${mixer.protein===f.id?'selected':''}>${esc(f.name)}</option>`; }).join('')}
+      </select>
+      <input type="number" class="input-num" style="width:68px;" value="${mixer.pGrams}" oninput="mixer.pGrams=Math.max(0,Number(this.value)||0);updateMixerSummary()">
+      <span class="xs muted">g</span>
+    </div>
+    <div>
+      <div class="xs muted" style="margin-bottom:5px;">Verduras permitidas (${mixer.vGrams}g en total)</div>
+      <div class="chips">${vegs.map(function(v) {
+        const on = mixer.vegs.includes(v.id);
+        return `<button class="chip emerald ${on?'active':''}" onclick="toggleMixVeg('${v.id}')">${esc(v.name)}</button>`;
+      }).join('')}</div>
+    </div>
+    <div class="row">
+      <select class="select" style="flex:1;" onchange="mixer.carb=this.value;updateMixerSummary()">
+        ${carbs.map(function(f) { return `<option value="${f.id}" ${mixer.carb===f.id?'selected':''}>${esc(f.name)}</option>`; }).join('')}
+      </select>
+      <input type="number" class="input-num" style="width:68px;" value="${mixer.cGrams}" oninput="mixer.cGrams=Math.max(0,Number(this.value)||0);updateMixerSummary()">
+      <span class="xs muted">g</span>
+    </div>
+    <div class="row-between xs">
+      <span class="muted">Aceite de oliva (g)</span>
+      <div class="row" style="gap:6px;">
+        ${[0,5,10,15].map(function(o) {
+          return `<button class="btn btn-xs ${mixer.oil===o?'btn-amber':'btn-ghost'}" onclick="mixer.oil=${o};renderFoodMixerTab(document.getElementById('food-modal-body'))">${o}g</button>`;
+        }).join('')}
+      </div>
+    </div>
+    <div id="mixer-summary-box"></div>
+  </div>`;
+  updateMixerSummary();
+}
+function updateMixerSummary() {
+  const box = document.getElementById('mixer-summary-box');
+  if (!box) return;
+  const prots = LOCAL_FOODS.filter(function(f) { return f.cat === 'Proteína'; });
+  const carbs = [{ id:'none', name:'Sin carbohidrato', kcal:0, p:0, c:0, f:0 }].concat(LOCAL_FOODS.filter(function(f) { return ['f35','f36','f37','f38','f39','f40'].includes(f.id); }));
+  const pf = LOCAL_FOODS.find(function(x) { return x.id === mixer.protein; }) || prots[0];
+  const cf = carbs.find(function(x) { return x.id === mixer.carb; }) || carbs[0];
+  let kcal = (pf.kcal * mixer.pGrams / 100) + (cf.kcal * mixer.cGrams / 100) + (884 * mixer.oil / 100);
+  let prot = (pf.p * mixer.pGrams / 100) + (cf.p * mixer.cGrams / 100);
+  let carb = (pf.c * mixer.pGrams / 100) + (cf.c * mixer.cGrams / 100);
+  let fat = (pf.f * mixer.pGrams / 100) + (cf.f * mixer.cGrams / 100) + mixer.oil;
+  mixer.vegs.forEach(function(vid) {
+    const vf = LOCAL_FOODS.find(function(x) { return x.id === vid; });
+    if (vf) {
+      const vg = mixer.vGrams / Math.max(1, mixer.vegs.length);
+      kcal += vf.kcal * vg / 100; prot += vf.p * vg / 100; carb += vf.c * vg / 100; fat += vf.f * vg / 100;
+    }
+  });
+  const guide = mixer.method === 'airfryer' ? 'Airfryer: 190°C · 15–18 min (remover a mitad)' :
+                mixer.method === 'horno' ? 'Horno: 200°C · 25–30 min en bandeja' :
+                'Plancha: fuego medio-alto · 4–5 min por lado';
+  box.innerHTML = `
+    <div class="hoy-nut-stat" style="border-color:rgba(16,185,129,0.4);margin-bottom:10px;">
+      <div class="row-between"><strong>Estimación del plato</strong><strong style="color:var(--emerald);">${Math.round(kcal)} kcal</strong></div>
+      <div class="xs muted">Proteínas: ${Math.round(prot)}g · Carbos: ${Math.round(carb)}g · Grasas: ${Math.round(fat)}g</div>
+      <div class="xs" style="color:var(--amber);margin-top:4px;">⏱️ ${guide}</div>
+    </div>
+    <div class="grid-2">
+      <button class="btn btn-emerald btn-sm" onclick="addMixerDish(false,${Math.round(kcal)},${Math.round(prot)},${Math.round(carb)},${Math.round(fat)})">+ Añadir a comida</button>
+      <button class="btn btn-purple btn-sm" onclick="addMixerDish(true,${Math.round(kcal)},${Math.round(prot)},${Math.round(carb)},${Math.round(fat)})">💾 Guardar plato</button>
+    </div>`;
+}
+function toggleMixVeg(vid) {
+  const i = mixer.vegs.indexOf(vid);
+  if (i >= 0) mixer.vegs.splice(i, 1); else mixer.vegs.push(vid);
+  renderFoodMixerTab(document.getElementById('food-modal-body'));
+}
+function addMixerDish(saveAsRec, k, p, c, f) {
+  const pf = LOCAL_FOODS.find(function(x) { return x.id === mixer.protein; });
+  const cf = LOCAL_FOODS.find(function(x) { return x.id === mixer.carb; });
+  const title = (pf ? pf.name : 'Plato') + (cf ? ' + ' + cf.name : '') + ' (' + mixer.method + ')';
+  if (saveAsRec) {
+    state.recipes.unshift({ id: 'rec_' + Date.now(), name: title, kcal: k, p: p, c: c, f: f, note: 'Creado con el Mezclador' });
+    saveState(); showToast('Guardado en Mis Platos', '💾');
+  } else {
+    addFoodEntry(title, 0, k, p, c, f);
+  }
+}
+
+// 5) Registro Rápido / Crear Alimento
+function renderFoodRapidoTab(body) {
+  body.innerHTML = `<div class="stack">
+    <div class="xs bold" style="color:var(--emerald);">⚡ Añadir comida o bebida rápida</div>
+    <input id="rq-name" class="input" placeholder="Ej: Café con leche / Té con miel / Menú del día">
+    <div class="row" style="gap:8px;">
+      <div style="flex:1;">
+        <label class="xs muted">Cantidad (opcional)</label>
+        <input id="rq-qty" type="number" step="any" class="input" placeholder="Ej: 250">
+      </div>
+      <div style="width:110px;">
+        <label class="xs muted">Unidad</label>
+        <select id="rq-unit" class="select">
+          <option value="g">g (sólido)</option>
+          <option value="ml">ml (líquido)</option>
+          <option value="l">l (litros)</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-4">
+      <div><label class="xs muted">Kcal</label><input id="rq-k" type="number" class="input-num" value="100"></div>
+      <div><label class="xs muted">Prot (g)</label><input id="rq-p" type="number" class="input-num" value="5"></div>
+      <div><label class="xs muted">Carb (g)</label><input id="rq-c" type="number" class="input-num" value="10"></div>
+      <div><label class="xs muted">Gras (g)</label><input id="rq-f" type="number" class="input-num" value="3"></div>
+    </div>
+    <div class="grid-2">
+      <button class="btn btn-emerald btn-sm" onclick="submitQuickFood(false)">+ Añadir hoy</button>
+      <button class="btn btn-purple btn-sm" onclick="submitQuickFood(true)">⭐ Guardar en Base Local (100g/ml)</button>
+    </div>
+  </div>`;
+}
+function submitQuickFood(saveLocal) {
+  const name = (document.getElementById('rq-name').value || '').trim();
+  if (!name) { showToast('Escribe un nombre', '⚠️'); return; }
+  const qty = Math.max(0, Number(document.getElementById('rq-qty').value) || 0);
+  const unit = document.getElementById('rq-unit').value || 'g';
+  const k = Number(document.getElementById('rq-k').value) || 0;
+  const p = Number(document.getElementById('rq-p').value) || 0;
+  const c = Number(document.getElementById('rq-c').value) || 0;
+  const f = Number(document.getElementById('rq-f').value) || 0;
+  if (saveLocal) {
+    const baseUnit = (unit === 'ml' || unit === 'l') ? 'ml' : 'g';
+    state.customFoods.unshift({ id: 'cf_' + Date.now(), name: name, cat: baseUnit === 'ml' ? 'Bebida' : 'Propio', unit: baseUnit, kcal: k, p: p, c: c, f: f });
+    saveState(); showToast('Guardado en Base Local (por 100' + baseUnit + ')', '⭐');
+  } else {
+    addFoodEntry(name, qty, k, p, c, f, unit);
+  }
+}
+
+// ============================================================
+// 10. PESTAÑA 4: HORARIO + POMODORO ADAPTABLE
+// ============================================================
+function getDaySchedule() {
+  const d = getDay();
+  if (!Array.isArray(d.schedule)) {
+    d.schedule = state.scheduleTemplate.map(function(s) { return Object.assign({ done: false }, s); });
+  }
+  return d.schedule;
+}
+
+function renderHorario() {
+  const day = getDay();
+  const list = getDaySchedule().slice().sort(function(a, b) { return a.start.localeCompare(b.start); });
+  const r = 56, circ = 2 * Math.PI * r;
+  const off = circ * (1 - (pomo.remaining / Math.max(1, pomo.total)));
+  const mm = String(Math.floor(pomo.remaining / 60)).padStart(2, '0');
+  const ss = String(pomo.remaining % 60).padStart(2, '0');
+  const pCol = pomo.mode === 'focus' ? 'var(--purple)' : (pomo.mode === 'short' ? 'var(--emerald)' : 'var(--cyan)');
+
+  document.getElementById('tab-horario').innerHTML = `<div class="bento-horario">
+    <!-- Planificador diario -->
+    <div class="card" style="margin-bottom:0;">
+      <div class="card-title">
+        <span>🗓️ Horario del día</span>
+        <button class="btn btn-xs btn-purple" onclick="openSchedModal()">+ Añadir bloque</button>
+      </div>
+      <div class="grid-2" style="margin-bottom:12px;">
+        <button class="btn btn-xs btn-ghost" onclick="saveSchedTemplate()">💾 Guardar día como plantilla</button>
+        <button class="btn btn-xs btn-ghost" onclick="loadSchedTemplate()">📋 Cargar plantilla</button>
+      </div>
+      <div class="stack" style="gap:8px;">
+        ${list.length ? list.map(function(bl) {
+          const cat = SCHED_CATS[bl.cat] || SCHED_CATS.salud;
+          return `<div class="sched-card ${bl.done?'done':''}" style="border-left-color:${cat.color};">
+            <button class="chk" style="${bl.done?'background:'+cat.color+';border-color:'+cat.color+';color:#fff;':''}" onclick="toggleSched('${bl.id}')">${bl.done?'✓':''}</button>
+            <div style="flex:1;min-width:0;">
+              <div class="xs muted">${bl.start} – ${bl.end} · ${cat.icon} ${cat.label}</div>
+              <div class="sm bold sc-title">${esc(bl.title)}</div>
+              ${bl.note ? `<div class="xs muted">${esc(bl.note)}</div>` : ''}
+            </div>
+            <div class="row" style="gap:4px;">
+              <button class="btn-icon" style="width:30px;height:30px;font-size:13px;" onclick="focusTaskInPomo('${esc(bl.title)}')" title="Enviar al Pomodoro">🍅</button>
+              <button class="btn-icon" style="width:30px;height:30px;font-size:13px;" onclick="openSchedModal('${bl.id}')" title="Editar">✏️</button>
+              <button class="btn-icon" style="width:30px;height:30px;font-size:13px;" onclick="deleteSched('${bl.id}')" title="Borrar">🗑️</button>
+            </div>
+          </div>`;
+        }).join('') : `<div class="xs muted" style="text-align:center;padding:16px;">Sin bloques hoy. Pulsa "+ Añadir bloque" o carga tu plantilla.</div>`}
+      </div>
+    </div>
+
+    <!-- Pomodoro Adaptable -->
+    <div class="card sticky-col" style="margin-bottom:0;">
+      <div class="card-title">
+        <span>🍅 Pomodoro Adaptable</span>
+        <div class="row" style="gap:6px;">
+          <span class="badge badge-purple">Hoy: ${day.pomodoros || 0}</span>
+          <button class="btn btn-xs btn-ghost" onclick="openPomoConfigModal()">⚙️</button>
+        </div>
+      </div>
+      <div class="grid-3" style="margin-bottom:10px;">
+        <button class="btn btn-xs ${pomo.mode==='focus'?'btn-purple':'btn-ghost'}" onclick="setPomoMode('focus')">Enfoque</button>
+        <button class="btn btn-xs ${pomo.mode==='short'?'btn-emerald':'btn-ghost'}" onclick="setPomoMode('short')">Desc. corto</button>
+        <button class="btn btn-xs ${pomo.mode==='long'?'btn-amber':'btn-ghost'}" onclick="setPomoMode('long')">Desc. largo</button>
+      </div>
+      ${pomo.task ? `<div class="xs" style="text-align:center;color:#c4b5fd;margin-bottom:8px;">🎯 ${esc(pomo.task)}</div>` : ''}
+      <div class="row" style="justify-content:center;gap:14px;margin:10px 0;">
+        <button class="btn btn-xs btn-ghost" onclick="adjPomo(-300)">-5m</button>
+        <div style="position:relative;width:136px;height:136px;display:flex;align-items:center;justify-content:center;">
+          <svg width="136" height="136" viewBox="0 0 136 136" style="transform:rotate(-90deg);filter:drop-shadow(0 0 12px rgba(139,92,246,0.35));">
+            <circle cx="68" cy="68" r="${r}" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="10"/>
+            <circle id="pomo-ring" cx="68" cy="68" r="${r}" fill="none" stroke="${pCol}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${off}"/>
+          </svg>
+          <div style="position:absolute;text-align:center;">
+            <div id="pomo-clock" style="font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;">${mm}:${ss}</div>
+            <div style="font-size:10px;color:var(--muted);font-weight:700;">Ciclo ${pomo.cycle}/${state.pomoCustom.cycles}</div>
+          </div>
+        </div>
+        <button class="btn btn-xs btn-ghost" onclick="adjPomo(300)">+5m</button>
+      </div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <button class="btn ${pomo.running?'btn-amber':'btn-purple'}" onclick="togglePomo()">${pomo.running?'⏸ Pausar':'▶ Iniciar'}</button>
+        <button class="btn btn-ghost" onclick="resetPomo()">↺ Reiniciar</button>
+      </div>
+      <div class="grid-4">
+        <button class="btn btn-xs ${pomo.preset==='15/3'?'btn-purple':'btn-ghost'}" onclick="applyPomoPreset('15/3',15,3)">15/3</button>
+        <button class="btn btn-xs ${pomo.preset==='25/5'?'btn-purple':'btn-ghost'}" onclick="applyPomoPreset('25/5',25,5)">25/5</button>
+        <button class="btn btn-xs ${pomo.preset==='50/10'?'btn-purple':'btn-ghost'}" onclick="applyPomoPreset('50/10',50,10)">50/10</button>
+        <button class="btn btn-xs ${pomo.preset==='custom'?'btn-purple':'btn-ghost'}" onclick="openPomoConfigModal()">⚙️ Propio</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function applyPomoPreset(id, f, s) {
+  pomo.preset = id;
+  state.pomoCustom.focus = f; state.pomoCustom.short = s;
+  setPomoMode('focus'); saveState();
+}
+function setPomoMode(mode) {
+  clearInterval(pomo.interval); pomo.running = false; pomo.mode = mode;
+  const mins = mode === 'focus' ? state.pomoCustom.focus : (mode === 'short' ? state.pomoCustom.short : state.pomoCustom.long);
+  pomo.total = mins * 60; pomo.remaining = pomo.total;
+  renderHorario();
+}
+function adjPomo(deltaSec) {
+  pomo.remaining = Math.max(60, pomo.remaining + deltaSec);
+  if (pomo.remaining > pomo.total) pomo.total = pomo.remaining;
+  renderHorario();
+}
+function togglePomo() {
+  if (pomo.running) {
+    clearInterval(pomo.interval); pomo.running = false; renderHorario(); return;
+  }
+  pomo.running = true;
+  pomo.interval = setInterval(function() {
+    pomo.remaining--;
+    if (pomo.remaining <= 0) {
+      clearInterval(pomo.interval); pomo.running = false;
+      playBeep(780, 0.5);
+      if (pomo.mode === 'focus') {
+        const d = getDay(); d.pomodoros = (d.pomodoros || 0) + 1; saveState();
+        showToast('¡Pomodoro completado! Toca descanso', '🍅');
+        if (pomo.cycle >= state.pomoCustom.cycles) { pomo.cycle = 1; setPomoMode('long'); }
+        else { pomo.cycle++; setPomoMode('short'); }
+      } else {
+        showToast('Descanso terminado. ¡A enfocar!', '⚡');
+        setPomoMode('focus');
+      }
+      return;
+    }
+    if (currentTab === 'horario') updatePomoTickUI();
+  }, 1000);
+  renderHorario();
+}
+function updatePomoTickUI() {
+  const clk = document.getElementById('pomo-clock');
+  const ring = document.getElementById('pomo-ring');
+  if (clk) {
+    const mm = String(Math.floor(pomo.remaining / 60)).padStart(2, '0');
+    const ss = String(pomo.remaining % 60).padStart(2, '0');
+    clk.textContent = mm + ':' + ss;
+  }
+  if (ring) {
+    const circ = 2 * Math.PI * 56;
+    ring.setAttribute('stroke-dashoffset', circ * (1 - (pomo.remaining / Math.max(1, pomo.total))));
+  }
+}
+function resetPomo() { setPomoMode(pomo.mode); }
+function focusTaskInPomo(title) { pomo.task = title; setPomoMode('focus'); showToast('Enfocando: ' + title, '🍅'); }
+function openPomoConfigModal() {
+  openModal(`
+    <div class="row-between" style="margin-bottom:12px;"><h3 style="margin:0;">⚙️ Personalizar Pomodoro</h3><button class="btn btn-sm btn-ghost" onclick="closeModal()">✕</button></div>
+    <div class="stack">
+      <div class="grid-2">
+        <div><label class="xs muted">Enfoque (min)</label><input id="pc-f" type="number" min="1" class="input" value="${state.pomoCustom.focus}"></div>
+        <div><label class="xs muted">Descanso corto (min)</label><input id="pc-s" type="number" min="1" class="input" value="${state.pomoCustom.short}"></div>
+      </div>
+      <div class="grid-2">
+        <div><label class="xs muted">Descanso largo (min)</label><input id="pc-l" type="number" min="1" class="input" value="${state.pomoCustom.long}"></div>
+        <div><label class="xs muted">Ciclos antes largo</label><input id="pc-c" type="number" min="1" max="10" class="input" value="${state.pomoCustom.cycles}"></div>
+      </div>
+      <button class="btn btn-purple btn-full" onclick="savePomoConfig()">Guardar ritmo</button>
+    </div>
+  `);
+}
+function savePomoConfig() {
+  state.pomoCustom = {
+    focus: Math.max(1, Number(document.getElementById('pc-f').value) || 25),
+    short: Math.max(1, Number(document.getElementById('pc-s').value) || 5),
+    long: Math.max(1, Number(document.getElementById('pc-l').value) || 15),
+    cycles: Math.max(1, Number(document.getElementById('pc-c').value) || 4)
+  };
+  pomo.preset = 'custom';
+  saveState(); closeModal(); setPomoMode('focus'); showToast('Pomodoro actualizado', '🍅');
+}
+
+function toggleSched(id) {
+  const b = getDaySchedule().find(function(x) { return x.id === id; });
+  if (b) { b.done = !b.done; saveState(); renderHorario(); }
+}
+function deleteSched(id) {
+  getDay().schedule = getDaySchedule().filter(function(x) { return x.id !== id; });
+  saveState(); renderHorario(); showToast('Bloque eliminado', '🗑️');
+}
+function openSchedModal(id) {
+  const b = id ? getDaySchedule().find(function(x) { return x.id === id; }) : { id:'', start:'09:00', end:'10:00', title:'', cat:'salud', note:'' };
+  openModal(`
+    <div class="row-between" style="margin-bottom:12px;"><h3 style="margin:0;">${id?'✏️ Editar bloque':'+ Añadir bloque'}</h3><button class="btn btn-sm btn-ghost" onclick="closeModal()">✕</button></div>
+    <div class="stack">
+      <div class="grid-2">
+        <div><label class="xs muted">Inicio</label><input id="sc-s" type="time" class="input" value="${b.start}"></div>
+        <div><label class="xs muted">Fin</label><input id="sc-e" type="time" class="input" value="${b.end}"></div>
+      </div>
+      <input id="sc-t" class="input" placeholder="Título del bloque" value="${esc(b.title)}">
+      <select id="sc-c" class="select">
+        ${Object.keys(SCHED_CATS).map(function(k) { return `<option value="${k}" ${b.cat===k?'selected':''}>${SCHED_CATS[k].icon} ${SCHED_CATS[k].label}</option>`; }).join('')}
+      </select>
+      <input id="sc-n" class="input" placeholder="Nota opcional" value="${esc(b.note||'')}">
+      <button class="btn btn-purple btn-full" onclick="saveSched('${id||''}')">Guardar bloque</button>
+    </div>
+  `);
+}
+function saveSched(id) {
+  const title = document.getElementById('sc-t').value.trim();
+  if (!title) { showToast('Escribe un título', '⚠️'); return; }
+  const obj = {
+    id: id || ('sc_' + Date.now()),
+    start: document.getElementById('sc-s').value || '09:00',
+    end: document.getElementById('sc-e').value || '10:00',
+    title: title, cat: document.getElementById('sc-c').value,
+    note: document.getElementById('sc-n').value.trim(), done: false
+  };
+  const arr = getDaySchedule();
+  if (id) {
+    const i = arr.findIndex(function(x) { return x.id === id; });
+    if (i >= 0) { obj.done = arr[i].done; arr[i] = obj; }
+  } else arr.push(obj);
+  saveState(); closeModal(); renderHorario(); showToast('Bloque guardado', '🗓️');
+}
+function saveSchedTemplate() {
+  state.scheduleTemplate = getDaySchedule().map(function(b) { return { id: b.id, start: b.start, end: b.end, title: b.title, cat: b.cat, note: b.note }; });
+  saveState(); showToast('Día guardado como plantilla base', '💾');
+}
+function loadSchedTemplate() {
+  getDay().schedule = state.scheduleTemplate.map(function(b) { return Object.assign({ done: false }, b); });
+  saveState(); renderHorario(); showToast('Plantilla cargada', '📋');
+}
+
+// ============================================================
+// 11. PESTAÑA 5: ÁNIMO, CALENDARIO, GRÁFICO Y COPIA LOCAL
+// ============================================================
+function renderAnimo() {
+  const day = getDay();
+  document.getElementById('tab-animo').innerHTML = `<div class="bento-animo">
+    <div class="stack">
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-title"><span>🧠 Registro de ánimo (${formatDateES(selectedDate)})</span></div>
+        <div class="mood-grid" style="margin-bottom:10px;">
+          ${MOODS.map(function(m) {
+            const sel = day.mood === m.level;
+            return `<button class="mood-btn ${sel?'sel':''}" style="${sel?'border-color:'+m.color+';background:'+m.color+'24;':''}" onclick="setMood(${m.level})">
+              <span class="em">${m.emoji}</span><span class="lb">${m.short}</span>
+            </button>`;
+          }).join('')}
+        </div>
+        <div class="row">
+          <input id="mood-note" class="input" placeholder="Nota diaria opcional (qué influyó hoy...)" value="${esc(day.moodNote||'')}">
+          <button class="btn btn-purple btn-sm" onclick="saveMoodNote()">Guardar</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <div class="subtabs">
+          <button class="subtab ${moodView==='calendario'?'active':''}" onclick="moodView='calendario';renderAnimo()">📅 Calendario</button>
+          <button class="subtab ${moodView==='grafico'?'active':''}" onclick="moodView='grafico';renderAnimo()">📈 Gráfico</button>
+        </div>
+        ${moodView === 'calendario' ? renderCalendarHTML() : renderChartHTML()}
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-title"><span>🏋️ Historial de entrenos (${state.workoutsHistory.length})</span></div>
+        <div class="stack" style="gap:7px;max-height:260px;overflow-y:auto;">
+          ${state.workoutsHistory.length ? state.workoutsHistory.slice().reverse().slice(0, 15).map(function(w) {
+            return `<div class="meal-row" style="margin:0;">
+              <div>
+                <div class="xs bold">${esc(w.name)}</div>
+                <div style="font-size:11px;color:var(--muted);">${formatDateES(w.date)} · ${w.mins} min · ${w.vol} kg</div>
+              </div>
+              <span class="badge badge-amber">+${w.burned} kcal</span>
+            </div>`;
+          }).join('') : `<div class="xs muted">Aún no has completado entrenamientos.</div>`}
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-title"><span>💾 Copias y Google Drive</span><span class="badge ${getDriveBadgeInfo().cls}">${getDriveBadgeInfo().short}</span></div>
+        <div class="stack" style="gap:8px;">
+          <button class="btn btn-purple btn-sm btn-full" onclick="openDriveModal()">☁️ Configurar / Sincronizar Google Drive</button>
+          <button class="btn btn-ghost btn-sm btn-full" onclick="triggerInstallApp()">📲 Instalar con icono en móvil / PC</button>
+          <button class="btn btn-emerald btn-sm btn-full" onclick="shareBackup()">📤 Compartir copia (móvil)</button>
+          <div class="grid-2">
+            <button class="btn btn-ghost btn-sm" onclick="exportJSON()">⬇️ Exportar JSON</button>
+            <label class="btn btn-ghost btn-sm" style="cursor:pointer;">⬆️ Importar JSON<input type="file" accept=".json" style="display:none;" onchange="importJSON(event)"></label>
+          </div>
+          ${resetConfirm
+            ? `<div class="row"><button class="btn btn-red btn-sm" style="flex:1;" onclick="resetAllData()">Sí, borrar todo</button><button class="btn btn-ghost btn-sm" onclick="resetConfirm=false;renderAnimo()">Cancelar</button></div>`
+            : `<button class="btn btn-danger btn-sm btn-full" onclick="resetConfirm=true;renderAnimo()">🗑️ Reiniciar todos los datos</button>`}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function saveMoodNote() {
+  getDay().moodNote = (document.getElementById('mood-note').value || '').trim();
+  saveState(); showToast('Nota guardada', '📝');
+}
+
+function renderCalendarHTML() {
+  const ms = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const first = new Date(calY, calM, 1);
+  const startDay = (first.getDay() + 6) % 7;
+  const daysInMonth = new Date(calY, calM + 1, 0).getDate();
+  const tk = todayKey();
+  let cells = '';
+  for (let i = 0; i < startDay; i++) cells += '<div class="cal-cell empty"></div>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const k = calY + '-' + String(calM + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+    const rec = state.days[k];
+    const m = (rec && rec.mood) ? MOODS[rec.mood - 1] : null;
+    const hasAct = rec && (rec.water > 0 || getDayNutrition(rec).kcal > 0 || rec.burnedKcal > 0);
+    cells += `<div class="cal-cell ${k===tk?'today':''}" style="${m?'background:'+m.color+'33;border-color:'+m.color+';':''}" onclick="openDaySummary('${k}')">
+      <span>${d}</span>${m ? `<span style="font-size:10px;">${m.emoji}</span>` : (hasAct ? '<span class="cal-dot"></span>' : '')}
+    </div>`;
+  }
+  return `
+    <div class="row-between" style="margin-bottom:10px;">
+      <button class="btn btn-xs btn-ghost" onclick="shiftCal(-1)">◀</button>
+      <strong class="sm">${ms[calM]} ${calY}</strong>
+      <button class="btn btn-xs btn-ghost" onclick="shiftCal(1)">▶</button>
+    </div>
+    <div class="cal-wk"><div>L</div><div>M</div><div>X</div><div>J</div><div>V</div><div>S</div><div>D</div></div>
+    <div class="cal-grid">${cells}</div>
+  `;
+}
+function shiftCal(delta) {
+  calM += delta;
+  if (calM < 0) { calM = 11; calY--; }
+  if (calM > 11) { calM = 0; calY++; }
+  renderAnimo();
+}
+
+function openDaySummary(key) {
+  const d = state.days[key];
+  if (!d) { showToast('Sin registros el ' + formatDateES(key), '📅'); return; }
+  const nut = getDayNutrition(d);
+  const m = d.mood ? MOODS[d.mood - 1] : null;
+  const hDone = Object.values(d.habits || {}).filter(Boolean).length;
+  const wks = state.workoutsHistory.filter(function(w) { return w.date === key; });
+  openModal(`
+    <div class="row-between" style="margin-bottom:10px;">
+      <h3 style="margin:0;">📅 ${formatDateES(key)}</h3>
+      <button class="btn btn-sm btn-ghost" onclick="closeModal()">✕</button>
+    </div>
+    <div class="stack">
+      <div class="hoy-nut-stat"><strong>Ánimo:</strong> ${m ? m.emoji + ' ' + m.label : 'Sin registrar'} ${d.moodNote ? `<div class="xs muted" style="margin-top:4px;">“${esc(d.moodNote)}”</div>` : ''}</div>
+      <div class="grid-2">
+        <div class="hoy-nut-stat"><div class="xs muted">Calorías</div><strong>${nut.kcal} kcal</strong></div>
+        <div class="hoy-nut-stat"><div class="xs muted">Agua / Hábitos</div><strong>${d.water||0} vasos · ${hDone} hab.</strong></div>
+      </div>
+      <div class="hoy-nut-stat">
+        <div class="xs bold" style="margin-bottom:4px;">🛡️ Adicciones</div>
+        ${state.addictions.map(function(ad) {
+          const r = (d.addictions && d.addictions[ad.id]) || { count:0, alt:0 };
+          return `<div class="xs muted">${ad.icon} ${esc(ad.name)}: <strong>${r.count}</strong> ${ad.altName?'· Alt: '+r.alt:''}</div>`;
+        }).join('')}
+      </div>
+      ${wks.length ? `<div class="hoy-nut-stat"><div class="xs bold">🏋️ Entrenos</div>${wks.map(function(w) { return `<div class="xs muted">• ${esc(w.name)} (${w.mins} min)</div>`; }).join('')}</div>` : ''}
+      <button class="btn btn-purple btn-sm btn-full" onclick="selectedDate='${key}';closeModal();switchTab('hoy')">Ir a este día</button>
+    </div>
+  `);
+}
+
+function renderChartHTML() {
+  const pts = [];
+  for (let i = moodRange - 1; i >= 0; i--) {
+    const k = shiftDateKey(todayKey(), -i);
+    const d = state.days[k];
+    pts.push({ k: k, v: (d && d.mood) ? d.mood : null });
+  }
+  const W = 320, H = 140, pad = 22;
+  const stepX = (W - pad * 2) / Math.max(1, pts.length - 1);
+  let path = '', dots = '';
+  pts.forEach(function(pt, i) {
+    if (pt.v === null) return;
+    const x = pad + i * stepX;
+    const y = H - pad - ((pt.v - 1) / 4) * (H - pad * 2);
+    path += (path ? ' L' : 'M') + x.toFixed(1) + ',' + y.toFixed(1);
+    dots += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${MOODS[pt.v-1].color}" stroke="#090b12" stroke-width="1.5"/>`;
+  });
+
+  return `
+    <div class="grid-3" style="margin-bottom:10px;">
+      ${[7,14,30].map(function(r) {
+        return `<button class="btn btn-xs ${moodRange===r?'btn-purple':'btn-ghost'}" onclick="moodRange=${r};renderAnimo()">${r} días</button>`;
+      }).join('')}
+    </div>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;background:rgba(9,11,18,0.6);border-radius:12px;border:1px solid var(--border);">
+      ${[1,2,3,4,5].map(function(lvl) {
+        const y = H - pad - ((lvl - 1) / 4) * (H - pad * 2);
+        return `<line x1="${pad}" y1="${y}" x2="${W-pad}" y2="${y}" stroke="rgba(148,163,184,0.12)" stroke-dasharray="3,3"/>
+                <text x="6" y="${y+4}" font-size="10">${MOODS[lvl-1].emoji}</text>`;
+      }).join('')}
+      ${path ? `<path d="${path}" fill="none" stroke="#8b5cf6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+      ${dots}
+    </svg>
+    ${!path ? `<div class="xs muted" style="text-align:center;margin-top:8px;">Registra tu ánimo varios días para ver la evolución.</div>` : ''}
+  `;
+}
+
+// Copia de seguridad JSON y Compartir
+function exportJSON() {
+  try {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'mi_plan_diario_' + todayKey() + '.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('Copia JSON descargada', '💾');
+  } catch (e) { showToast('Error al exportar', '⚠️'); }
+}
+
+async function shareBackup() {
+  try {
+    const dataStr = JSON.stringify(state, null, 2);
+    const file = new File([dataStr], 'mi_plan_diario_' + todayKey() + '.json', { type: 'application/json' });
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ title: 'Copia Mi Plan Diario', files: [file] });
+      showToast('Copia compartida', '📤');
+    } else {
+      exportJSON();
+    }
+  } catch (e) {
+    if (e.name !== 'AbortError') exportJSON();
+  }
+}
+
+function importJSON(ev) {
+  const file = ev.target.files[0]; if (!file) return;
+  const rd = new FileReader();
+  rd.onload = function(e) {
+    try {
+      const p = JSON.parse(e.target.result);
+      if (p && p.days) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
+        loadState(); renderHeader(); renderCurrentTab();
+        showToast('Copia restaurada con éxito', '✅');
+      } else showToast('Archivo JSON no válido', '⚠️');
+    } catch (err) { showToast('Error leyendo el archivo', '⚠️'); }
+    ev.target.value = '';
+  };
+  rd.readAsText(file);
+}
+
+function resetAllData() {
+  state = getDefaultState();
+  resetConfirm = false;
+  saveState(); renderHeader(); renderCurrentTab();
+  showToast('Datos reiniciados', '🗑️');
+}
+
+// ============================================================
+// 12. ARRANQUE DEFENSIVO
+// ============================================================
+window.onload = function() {
+  try {
+    setupPwaManifest();
+    loadDriveCfg();
+    loadState();
+    initTouchSwipe();
+    renderHeader();
+    renderCurrentTab();
+    if (isDriveConfigured() && navigator.onLine) {
+      syncWithDrive(false);
+    }
+    document.addEventListener('visibilitychange', function() {
+      if (document.visibilityState === 'visible' && isDriveConfigured() && navigator.onLine) {
+        const now = Date.now();
+        if (now - lastVisSyncAt > 30000) {
+          lastVisSyncAt = now;
+          syncWithDrive(false);
+        }
+      }
+    });
+    window.addEventListener('online', function() {
+      if (isDriveConfigured()) syncWithDrive(false);
+    });
+    window.addEventListener('offline', function() {
+      driveStatus = 'offline';
+      refreshDriveBadges();
+    });
+  } catch (err) {
+    console.error('Error al iniciar:', err);
+    document.getElementById('app-main').innerHTML = `
+      <div class="card" style="text-align:center;padding:24px;">
+        <h3 style="color:var(--red);margin-top:0;">Error al cargar la app</h3>
+        <button class="btn btn-purple" onclick="localStorage.removeItem('${STORAGE_KEY}');location.reload();">Restaurar y recargar</button>
+      </div>`;
+  }
+};
+</script>
+</body>
+</html>
